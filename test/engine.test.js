@@ -164,5 +164,27 @@ ok('kalah plain move passes the turn', !r.extra && r.state.turn === 1 && r.last 
   ok('kalah deep beats greedy', r3[0] > r3[1], r3);
 })();
 
+// ---- خصم الطاولة المتمرّس ----
+(function () {
+  function cnt(g, s) { let n = g.bar[s] + g.off[s]; for (const v of g.points) if (v * e.sign(s) > 0) n += Math.abs(v); return n; }
+  let bad = 0;
+  for (let k = 0; k < 25; k++) {
+    let g = e.newGame(), side = 'b', n = 0;
+    while (!e.winner(g) && n++ < 500) {
+      const d = e.rollDice();
+      if (side === 'b') {
+        const plan = e.aiPlan(g, 'b', d), best = e.sequences(g, 'b', d)[0].used;
+        if (plan.length !== best) bad++;
+        plan.forEach(m => { g = e.applyMove(g, 'b', m); });
+      } else {
+        let rem = d.slice();
+        for (;;) { const L = e.legalFirstMoves(g, 'w', rem); if (!L.moves.length) break; const m = L.moves[Math.floor(Math.random() * L.moves.length)]; g = e.applyMove(g, 'w', m); rem.splice(rem.indexOf(m.die), 1); if (!rem.length || e.winner(g)) break; }
+      }
+      if (cnt(g, 'w') !== 15 || cnt(g, 'b') !== 15) bad++;
+      side = side === 'b' ? 'w' : 'b';
+    }
+  }
+  ok('hard backgammon AI: legal, max dice, 15 checkers kept', bad === 0, bad);
+})();
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

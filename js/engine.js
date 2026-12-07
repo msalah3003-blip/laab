@@ -276,10 +276,51 @@
     return best;
   }
 
+  /* ---------- خصم الطاولة المتمرّس: يقيّم كل متتالية نقلات ممكنة للدور ---------- */
+  // قيمة الوضع من وجهة نظر side: أعلى أفضل
+  function evalState(g, side) {
+    var me = side, op = side === 'w' ? 'b' : 'w', s = sign(me), so = sign(op), i, j, v = 0;
+    v += pipCount(g, op) - pipCount(g, me);        // السباق
+    v -= g.bar[me] * 6;                           // قطعتي على البار
+    var homeMade = 0, made = 0, blotsLoss = 0;
+    for (i = 0; i < 24; i++) {
+      var c = g.points[i] * s;
+      if (c >= 2) { made++; if (inHome(i, me)) homeMade++; }
+      else if (c === 1) {
+        // قطعة وحيدة: كم احتمال أن تُضرب، وكم تخسر إن ضُربت
+        var shooters = 0, indirect = 0;
+        for (j = 0; j < 24; j++) {
+          if (g.points[j] * so <= 0) continue;
+          var dist = (i - j) * dirFor(op);
+          if (dist >= 1 && dist <= 6) shooters += 1;
+          else if (dist >= 7 && dist <= 12) indirect += 1;
+        }
+        if (g.bar[op] > 0) { var db = side === 'w' ? i + 1 : 24 - i; /* دخول الخصم من البار */ if (db >= 1 && db <= 6) shooters += 1; }
+        var prob = Math.min(0.7, shooters * 0.28 + indirect * 0.06);
+        var cost = 25 - (side === 'w' ? i + 1 : 24 - i);   // ما قطعته القطعة وتخسره
+        blotsLoss += prob * (cost + 8);
+      }
+    }
+    v += made * 2.2 + homeMade * 1.6;
+    v -= blotsLoss;
+    v += g.bar[op] * 5;                           // قطعة الخصم على البار تفقده دوراً
+    v += (g.off[me] - g.off[op]) * 3;
+    return v;
+  }
+  // يعيد قائمة نقلات الدور كاملة (بالترتيب) للخصم المتمرّس
+  function aiPlan(g, side, dice) {
+    var seqs = sequences(g, side, dice), best = null, bv = -Infinity, k, v;
+    for (k = 0; k < seqs.length; k++) {
+      v = evalState(seqs[k].state, side) + Math.random() * 0.01;
+      if (v > bv) { bv = v; best = seqs[k]; }
+    }
+    return best ? best.moves : [];
+  }
+
   var api = {
     newGame: newGame, clone: clone, sign: sign, allHome: allHome, inHome: inHome,
     singleMoves: singleMoves, applyMove: applyMove, sequences: sequences,
-    legalFirstMoves: legalFirstMoves, rollDice: rollDice, pipCount: pipCount, winner: winner,
+    legalFirstMoves: legalFirstMoves, aiPlan: aiPlan, evalState: evalState, rollDice: rollDice, pipCount: pipCount, winner: winner,
     fifteenSolved: fifteenSolved, inversions: inversions, isSolvable: isSolvable,
     canSlide: canSlide, slide: slide, scramble: scramble,
     nimSum: nimSum, nimTake: nimTake, nimWinning: nimWinning, nimRandom: nimRandom, nimOpponent: nimOpponent, nimOver: nimOver,

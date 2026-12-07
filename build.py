@@ -112,6 +112,7 @@ def game_page(site, data, slug):
   <div class="row">
     <button class="btn primary" data-roll type="button">ارمِ النرد</button>
     <button class="btn" data-new type="button">لعبة جديدة</button>
+    <button class="btn" data-level type="button">الخصم: مبتدئ</button>
     <button class="btn small" data-flip type="button">اتجاه اللوحة: من اليمين</button>
   </div>
   <div class="dice" data-dice></div>

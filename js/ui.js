@@ -24,6 +24,8 @@
     var newBtn = root.querySelector('[data-new]');
     var flipBtn = root.querySelector('[data-flip]');
 
+    var levelBtn = root.querySelector('[data-level]');
+    var level = 1;
     var g = E.newGame(), dice = [], remaining = [], selected = null, busy = false;
 
     function label(m) {
@@ -119,16 +121,22 @@
       var d = E.rollDice();
       dice = d; remaining = d.slice();
       draw();
+      var plan = level === 2 ? E.aiPlan(g, 'b', d) : null, pi = 0;
       (function step() {
         if (E.winner(g)) { busy = false; draw(); return; }
-        var L = E.legalFirstMoves(g, 'b', remaining);
-        if (!L.moves.length) { busy = false; endTurn(); return; }
-        // اختيار جشع: النقلة التي تُنقص أكبر عدد من النقاط
-        var bestMv = null, bestPip = Infinity;
-        L.moves.forEach(function (m) {
-          var n = E.applyMove(g, 'b', m), p = E.pipCount(n, 'b');
-          if (p < bestPip) { bestPip = p; bestMv = m; }
-        });
+        var bestMv = null;
+        if (plan) {
+          bestMv = plan[pi++] || null;
+        } else {
+          var L = E.legalFirstMoves(g, 'b', remaining);
+          // اختيار جشع: النقلة التي تُنقص أكبر عدد من النقاط
+          var bestPip = Infinity;
+          L.moves.forEach(function (m) {
+            var n = E.applyMove(g, 'b', m), p = E.pipCount(n, 'b');
+            if (p < bestPip) { bestPip = p; bestMv = m; }
+          });
+        }
+        if (!bestMv) { busy = false; endTurn(); return; }
         g = E.applyMove(g, 'b', bestMv);
         remaining.splice(remaining.indexOf(bestMv.die), 1);
         draw();
@@ -166,6 +174,12 @@
     newBtn.addEventListener('click', function () {
       g = E.newGame(); dice = []; remaining = []; selected = null; busy = false; draw();
     });
+    function showLevel() { if (levelBtn) levelBtn.textContent = 'الخصم: ' + (level === 1 ? 'مبتدئ' : 'متمرّس'); }
+    if (levelBtn) levelBtn.addEventListener('click', function () {
+      level = level === 1 ? 2 : 1; showLevel();
+      g = E.newGame(); dice = []; remaining = []; selected = null; busy = false; draw();
+    });
+    showLevel();
     if (flipBtn) flipBtn.addEventListener('click', function () {
       var on = board.getAttribute('data-flip') === '1';
       board.setAttribute('data-flip', on ? '0' : '1');
