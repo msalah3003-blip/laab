@@ -634,6 +634,133 @@
     reset();
   }
 
+  /* ================= الضامة ================= */
+  function initDama(root) {
+    var board = root.querySelector('[data-board]');
+    var movesBox = root.querySelector('[data-moves]');
+    var statusBox = root.querySelector('[data-status]');
+    var logBox = root.querySelector('[data-log]');
+    var scoreBox = root.querySelector('[data-score]');
+    var newBtn = root.querySelector('[data-new]');
+    var flipBtn = root.querySelector('[data-flip]');
+    var levelBtn = root.querySelector('[data-level]');
+
+    var level = 1, flipped = false, busy = false, lastMove = null;
+    var st = E.damaNew(), moves = [];
+
+    function counts(side) {
+      var men = 0, kings = 0, i, v;
+      for (i = 0; i < 64; i++) { v = st.b[i]; if (v === side) men++; else if (v === 2 * side) kings++; }
+      return { men: men, kings: kings };
+    }
+
+    function cellLabel(i, v) {
+      var who = v === 0 ? 'فارغة' : (v > 0 ? 'قطعتك' : 'قطعة الخصم') + (Math.abs(v) === 2 ? ' ملك' : '');
+      return 'الخانة ' + (i + 1) + '، ' + who;
+    }
+
+    function drawBoard() {
+      board.textContent = '';
+      board.setAttribute('dir', 'ltr');
+      var rows = [], r, c, line, i, v;
+      for (r = 0; r < 8; r++) rows.push(r);
+      if (flipped) rows.reverse();
+      rows.forEach(function (r) {
+        var cols = []; for (c = 0; c < 8; c++) cols.push(c);
+        if (flipped) cols.reverse();
+        line = el('div', 'drow');
+        cols.forEach(function (c) {
+          i = r * 8 + c; v = st.b[i];
+          var dark = (r + c) % 2 === 1;
+          var cell = el('div', 'dc' + (dark ? ' dark' : ' light') + (v ? (v > 0 ? ' has-w' : ' has-b') : ''));
+          cell.setAttribute('data-i', String(i));
+          cell.setAttribute('role', 'img');
+          cell.setAttribute('aria-label', cellLabel(i, v));
+          cell.appendChild(el('span', 'dnum', String(i + 1)));
+          if (v) cell.appendChild(el('span', 'dpc' + (Math.abs(v) === 2 ? ' king' : '')));
+          if (lastMove && (lastMove.from === i || lastMove.to === i)) cell.classList.add('last');
+          line.appendChild(cell);
+        });
+        board.appendChild(line);
+      });
+    }
+
+    function moveLabel(m) {
+      var s = 'من ' + iso(String(m.from + 1)) + ' إلى ' + iso(String(m.to + 1));
+      if (m.caps.length > 1) s += ' (أسر ' + iso(String(m.caps.length)) + ')';
+      else if (m.caps.length === 1) s += ' (أسر)';
+      return s;
+    }
+
+    function drawMoves() {
+      movesBox.textContent = '';
+      moves.forEach(function (m, i) {
+        var b = el('button', 'btn move');
+        b.type = 'button';
+        b.setAttribute('data-i', String(i));
+        b.textContent = moveLabel(m);
+        b.addEventListener('click', function () { play(m); });
+        movesBox.appendChild(b);
+      });
+    }
+
+    function draw() {
+      drawBoard();
+      drawMoves();
+      var mine = counts(1), theirs = counts(-1), w = E.damaWinner(st);
+      scoreBox.textContent = 'قطعك ' + iso(String(mine.men + mine.kings)) + ' منها ' + iso(String(mine.kings)) + ' ملوك، وقطع الخصم ' + iso(String(theirs.men + theirs.kings)) + ' منها ' + iso(String(theirs.kings)) + ' ملوك.';
+      flipBtn.textContent = 'اتجاه اللوحة: ' + (flipped ? 'من الأعلى' : 'من الأسفل');
+      levelBtn.textContent = 'الخصم: ' + (level === 1 ? 'مبتدئ' : 'متمرّس');
+      if (w === 'w') statusBox.textContent = 'فزت. لم يبق للخصم قطع ولا نقلة.';
+      else if (w === 'b') statusBox.textContent = 'فاز الخصم.';
+      else if (w === 'draw') statusBox.textContent = 'تعادل: خمسون دوراً بلا أسر ولا ترقية.';
+      else if (busy) statusBox.textContent = 'الخصم يلعب.';
+      else if (moves.length) statusBox.textContent = 'دورك: اختر نقلة. الأسر إجباري.';
+      else statusBox.textContent = 'دورك.';
+    }
+
+    function play(m) {
+      if (st.turn !== 1 || busy) return;
+      st = E.damaApply(st, m);
+      lastMove = m;
+      moves = [];
+      logBox.textContent = 'لعبت ' + moveLabel(m) + '.';
+      if (E.damaWinner(st)) { draw(); newBtn.focus(); return; }
+      busy = true; draw(); setTimeout(oppTurn, 600);
+    }
+
+    function oppTurn() {
+      var m = E.damaChoose(st, -1, level);
+      if (!m) { busy = false; draw(); return; }
+      st = E.damaApply(st, m);
+      lastMove = m;
+      logBox.textContent = 'الخصم لعب ' + moveLabel(m) + '.';
+      if (E.damaWinner(st)) { busy = false; draw(); newBtn.focus(); return; }
+      busy = false; moves = E.damaMoves(st, 1); draw();
+      var f = movesBox.querySelector('button'); if (f) f.focus(); else newBtn.focus();
+    }
+
+    function reset() {
+      st = E.damaNew(); moves = E.damaMoves(st, 1); busy = false; lastMove = null;
+      logBox.textContent = 'لعبة جديدة: أنت تبدأ من الأسفل، وقطعك تتحرك نحو الأعلى.';
+      draw();
+      var f = movesBox.querySelector('button'); if (f) f.focus();
+    }
+
+    newBtn.addEventListener('click', reset);
+    levelBtn.addEventListener('click', function () { level = level === 1 ? 2 : 1; reset(); });
+    flipBtn.addEventListener('click', function () { flipped = !flipped; draw(); });
+    movesBox.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      if (k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      var cur = ev.target.closest('button'); if (!cur) return;
+      var all = [].slice.call(movesBox.querySelectorAll('button'));
+      var i = all.indexOf(cur), n = all[i + (k === 'ArrowRight' ? 1 : -1)];
+      ev.preventDefault(); if (n) n.focus();
+    });
+    reset();
+  }
+
   /* ================= مثال محسوب ================= */
   function initExample(root) {
     var frames = JSON.parse(root.getAttribute('data-frames') || '[]');
@@ -670,6 +797,23 @@
       for (i = 0; i <= 5; i++) bot.appendChild(el('div', 'kpit mine', null)).appendChild(el('span', 'kcount', String(p[i])));
       box.appendChild(top); box.appendChild(bot);
       box.appendChild(el('div', 'kstore mine', 'مخزنك: ' + iso(String(p[6]))));
+      return box;
+    }
+    function renderDama(frame) {
+      var box = el('div', 'dama ex'), occ = {}, r, c, i;
+      (frame.w || []).forEach(function (x) { occ[x] = 1; });
+      (frame.b || []).forEach(function (x) { occ[x] = -1; });
+      for (r = 0; r < 8; r++) {
+        var line = el('div', 'drow');
+        for (c = 0; c < 8; c++) {
+          i = r * 8 + c;
+          var dark = (r + c) % 2 === 1;
+          var cell = el('div', 'dc' + (dark ? ' dark' : ' light') + (occ[i] ? (occ[i] > 0 ? ' has-w' : ' has-b') : ''));
+          if (occ[i]) cell.appendChild(el('span', 'dpc'));
+          line.appendChild(cell);
+        }
+        box.appendChild(line);
+      }
       return box;
     }
     function renderSenet(frame) {
@@ -716,6 +860,7 @@
       if (kind === 'fifteen') out.appendChild(renderFifteen(f.pos));
       else if (kind === 'nim') out.appendChild(renderNim(f));
       else if (kind === 'kalah') out.appendChild(renderKalah(f));
+      else if (kind === 'dama') out.appendChild(renderDama(f));
       else if (kind === 'senet') out.appendChild(renderSenet(f));
       else out.appendChild(renderTaawla(f));
       var extra = '';
@@ -748,6 +893,7 @@
     var n = document.querySelector('[data-game="nim"]'); if (n) initNim(n);
     var kk = document.querySelector('[data-game="kalah"]'); if (kk) initKalah(kk);
     var sn = document.querySelector('[data-game="senet"]'); if (sn) initSenet(sn);
+    var dm = document.querySelector('[data-game="dama"]'); if (dm) initDama(dm);
     var x = document.querySelector('[data-example]'); if (x) initExample(x);
   });
 })();

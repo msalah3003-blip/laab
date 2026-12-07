@@ -112,3 +112,19 @@ button.kpit:disabled{opacity:.45;cursor:default}
 .senet.ex .sh{min-height:26px}
 .senet.ex .spawn{width:10px;height:10px;bottom:2px}
 @media (min-width:640px){ .sh{min-height:40px} .sh .hnum{font-size:11px} .spawn{width:14px;height:14px} }
+
+/* الضامة: لوحة عرض فقط، والنقل بالأزرار فوقها */
+.dama{background:var(--felt);border-radius:var(--radius);padding:3px;margin:12px -14px 0;display:grid;gap:2px}
+.drow{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.dc{position:relative;aspect-ratio:1/1;border-radius:5px;display:flex;align-items:center;justify-content:center}
+.dc.dark{background:linear-gradient(180deg,var(--felt-2),var(--felt));border:1px solid rgba(255,255,255,.10)}
+.dc.light{background:#E7DCC6}
+.dc .dnum{font-size:9px;color:rgba(243,234,211,.55);line-height:1}
+.dc.light .dnum{color:rgba(22,24,29,.28)}
+.dpc{position:absolute;width:66%;height:66%;border-radius:50%;background:var(--cream);box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}
+.dc.has-b .dpc{background:#A9BACD;border:1px solid #0E1A15}
+.dpc.king::after{content:"";position:absolute;inset:26%;border-radius:50%;border:2px solid var(--accent)}
+.dc.has-b .dpc.king::after{border-color:#2B2F3A}
+.dc.last{outline:2px solid #F3C969;outline-offset:-2px}
+.dama.ex{margin:0;padding:2px}
+.dama.ex .dpc{width:70%;height:70%}

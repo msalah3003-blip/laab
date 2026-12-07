@@ -121,6 +121,20 @@ def game_page(site, data, slug):
   <p class="off" data-off></p>
   <div class="board mt" data-board data-flip="0"></div>
 </div>"""
+    elif slug == "damma":
+        game = """<div class="panel" data-game="dama">
+  <div class="row">
+    <button class="btn" data-new type="button">لعبة جديدة</button>
+    <button class="btn" data-level type="button">الخصم: مبتدئ</button>
+    <button class="btn small" data-flip type="button">اتجاه اللوحة: من الأسفل</button>
+  </div>
+  <p class="status" data-status role="status"></p>
+  <p class="off" data-log></p>
+  <div class="moves" data-moves></div>
+  <div class="dama" data-board dir="ltr"></div>
+  <p class="off" data-score></p>
+  <p class="off">لوحة المفاتيح: Tab للتنقل بين النقلات وEnter للاختيار، والأسهم للتنقل بينها. الخانات للعرض فقط، والنقل بالأزرار فوقها.</p>
+</div>"""
     elif slug == "senet":
         game = """<div class="panel" data-game="senet">
   <div class="row">
