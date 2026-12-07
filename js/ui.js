@@ -84,6 +84,7 @@
       var w = E.winner(g);
       if (w) statusBox.textContent = w === 'w' ? 'فزت. كل قطعك خارج اللوحة.' : 'فاز الخصم.';
       else if (!dice.length) statusBox.textContent = g.turn === 'w' ? 'دورك: ارمِ النرد.' : 'دور الخصم.';
+      else statusBox.textContent = g.turn === 'w' ? 'اختر نقلة من الأزرار أو من اللوحة.' : 'الخصم يلعب.';
       rollBtn.disabled = !!w || g.turn !== 'w' || dice.length > 0 || busy;
       newBtn.disabled = false;
     }

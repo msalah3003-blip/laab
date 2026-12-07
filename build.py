@@ -5,6 +5,7 @@
 داخل العربية يُطبَّق في وقت البناء (U+2068 / U+2069) لا في المتصفح.
 المخرجات في dist/ فقط؛ لا شيء يُكتب في المصدر.
 """
+import hashlib
 import html
 import json
 import os
@@ -33,6 +34,12 @@ def load(name):
         return json.load(f)
 
 
+def css_version():
+    """بصمة قصيرة لملف الأنماط حتى لا يخدم المتصفح نسخة قديمة بعد كل تغيير."""
+    with open(os.path.join(ROOT, "style.css"), "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:8]
+
+
 def shell(site, title, body, page):
     nav = "".join(
         '<a href="%s">%s</a>' % (c["slug"] + ".html", esc(c["title"]))
@@ -55,7 +62,7 @@ def shell(site, title, body, page):
 <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/brand/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=%s">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -71,7 +78,7 @@ def shell(site, title, body, page):
 </body>
 </html>
 """ % (esc(title), esc(site["tagline"]), esc(title), esc(site["tagline"]),
-       esc(site["name"]), nav, body, esc(site["footer"]))
+       css_version(), esc(site["name"]), nav, body, esc(site["footer"]))
 
 
 def index_page(site):
