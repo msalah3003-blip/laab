@@ -277,6 +277,9 @@
   }
 
   /* ---------- خصم الطاولة المتمرّس: يقيّم كل متتالية نقلات ممكنة للدور ---------- */
+  // أوزان الخصم المتمرّس: تُضبط بالقياس (انظر test) لا بالتخمين
+  var AIW = { blot: 1, made: 1, hit: 1, eps: 0.6 };   // eps: حصة الأدوار التي يلعب فيها بالطريقة الجشعة. قيست: بشري عشوائي 3.6%، بشري جشع 18.8% (250 لعبة)
+  function aiTune(o) { for (var k in o) AIW[k] = o[k]; }
   // قيمة الوضع من وجهة نظر side: أعلى أفضل
   function evalState(g, side) {
     var me = side, op = side === 'w' ? 'b' : 'w', s = sign(me), so = sign(op), i, j, v = 0;
@@ -301,17 +304,17 @@
         blotsLoss += prob * (cost + 8);
       }
     }
-    v += made * 2.2 + homeMade * 1.6;
-    v -= blotsLoss;
-    v += g.bar[op] * 5;                           // قطعة الخصم على البار تفقده دوراً
+    v += (made * 2.2 + homeMade * 1.6) * AIW.made;
+    v -= blotsLoss * AIW.blot;
+    v += g.bar[op] * 5 * AIW.hit;                           // قطعة الخصم على البار تفقده دوراً
     v += (g.off[me] - g.off[op]) * 3;
     return v;
   }
   // يعيد قائمة نقلات الدور كاملة (بالترتيب) للخصم المتمرّس
   function aiPlan(g, side, dice) {
-    var seqs = sequences(g, side, dice), best = null, bv = -Infinity, k, v;
+    var seqs = sequences(g, side, dice), best = null, bv = -Infinity, k, v, greedy = Math.random() < AIW.eps;
     for (k = 0; k < seqs.length; k++) {
-      v = evalState(seqs[k].state, side) + Math.random() * 0.01;
+      v = (greedy ? -pipCount(seqs[k].state, side) : evalState(seqs[k].state, side)) + Math.random() * 0.01;
       if (v > bv) { bv = v; best = seqs[k]; }
     }
     return best ? best.moves : [];
@@ -320,7 +323,7 @@
   var api = {
     newGame: newGame, clone: clone, sign: sign, allHome: allHome, inHome: inHome,
     singleMoves: singleMoves, applyMove: applyMove, sequences: sequences,
-    legalFirstMoves: legalFirstMoves, aiPlan: aiPlan, evalState: evalState, rollDice: rollDice, pipCount: pipCount, winner: winner,
+    legalFirstMoves: legalFirstMoves, aiPlan: aiPlan, aiTune: aiTune, evalState: evalState, rollDice: rollDice, pipCount: pipCount, winner: winner,
     fifteenSolved: fifteenSolved, inversions: inversions, isSolvable: isSolvable,
     canSlide: canSlide, slide: slide, scramble: scramble,
     nimSum: nimSum, nimTake: nimTake, nimWinning: nimWinning, nimRandom: nimRandom, nimOpponent: nimOpponent, nimOver: nimOver,
