@@ -108,16 +108,16 @@ def game_page(site, data, slug):
     )
     if slug == "taawla":
         game = """<div class="panel" data-game="taawla">
-  <div class="board" data-board data-flip="0"></div>
-  <div class="row mt">
+  <div class="row">
     <button class="btn primary" data-roll type="button">ارمِ النرد</button>
     <button class="btn" data-new type="button">لعبة جديدة</button>
     <button class="btn small" data-flip type="button">اتجاه اللوحة: من اليمين</button>
   </div>
   <div class="dice" data-dice></div>
   <div class="moves" data-moves></div>
-  <p class="status" data-status></p>
+  <p class="status" data-status role="status"></p>
   <p class="off" data-off></p>
+  <div class="board mt" data-board data-flip="0"></div>
 </div>"""
     else:
         game = """<div class="panel" data-game="fifteen">

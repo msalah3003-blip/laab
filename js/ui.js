@@ -80,7 +80,7 @@
         movesBox.appendChild(b);
       });
 
-      offBox.textContent = 'خارج اللوحة: أنت ' + iso(String(g.off.w)) + '، الخصم ' + iso(String(g.off.b));
+      offBox.textContent = 'خارج اللوحة: أنت ' + iso(String(g.off.w)) + '، الخصم ' + iso(String(g.off.b)) + '. على البار: أنت ' + iso(String(g.bar.w)) + '، الخصم ' + iso(String(g.bar.b)) + '.';
       var w = E.winner(g);
       if (w) statusBox.textContent = w === 'w' ? 'فزت. كل قطعك خارج اللوحة.' : 'فاز الخصم.';
       else if (!dice.length) statusBox.textContent = g.turn === 'w' ? 'دورك: ارمِ النرد.' : 'دور الخصم.';
@@ -94,16 +94,23 @@
       g = E.applyMove(g, g.turn, m);
       remaining.splice(remaining.indexOf(m.die), 1);
       selected = null;
-      if (E.winner(g)) { dice = []; remaining = []; draw(); return; }
+      if (E.winner(g)) { dice = []; remaining = []; draw(); newBtn.focus(); return; }
       if (!remaining.length) { endTurn(); return; }
       if (!legal().moves.length) { endTurn(); return; }
       draw();
+      focusFirstMove();
+    }
+
+    function focusFirstMove() {
+      var f = movesBox.querySelector('button');
+      if (f) f.focus();
     }
 
     function endTurn() {
       dice = []; remaining = []; selected = null;
       g.turn = g.turn === 'w' ? 'b' : 'w';
       draw();
+      if (g.turn === 'w' && rollBtn && !rollBtn.disabled && !E.winner(g)) rollBtn.focus();
       if (g.turn === 'b' && !E.winner(g)) setTimeout(aiTurn, 500);
     }
 
@@ -134,12 +141,13 @@
       if (g.turn !== 'w' || dice.length) return;
       dice = E.rollDice(); remaining = dice.slice();
       if (!E.legalFirstMoves(g, 'w', remaining).moves.length) {
+        draw();
         statusBox.textContent = 'لا نقلة ممكنة بهذا النرد. الدور ينتقل.';
         setTimeout(endTurn, 900);
-        draw();
         return;
       }
       draw();
+      focusFirstMove();
     });
 
     board.addEventListener('click', function (ev) {
@@ -151,6 +159,8 @@
       if (asDest.length) { play(asDest[0]); return; }
       selected = (selected === idx) ? null : idx;
       draw();
+      var again = board.querySelector('.point[data-idx="' + idx + '"]');
+      if (again) again.focus();
     });
 
     newBtn.addEventListener('click', function () {
@@ -182,8 +192,11 @@
         b.setAttribute('aria-label', v ? 'مربع ' + v : 'الفراغ');
         b.addEventListener('click', function () {
           if (!E.canSlide(t, i)) return;
+          var blankWas = t.indexOf(0);
           t = E.slide(t, i); moves++;
           draw();
+          var moved = grid.children[blankWas];
+          if (moved && !moved.disabled) moved.focus();
         });
         grid.appendChild(b);
       });
