@@ -35,9 +35,12 @@ def load(name):
 
 
 def css_version():
-    """بصمة قصيرة لملف الأنماط حتى لا يخدم المتصفح نسخة قديمة بعد كل تغيير."""
-    with open(os.path.join(ROOT, "style.css"), "rb") as f:
-        return hashlib.sha1(f.read()).hexdigest()[:8]
+    """بصمة قصيرة لملفات الأنماط والسكربتات حتى لا يخدم المتصفح نسخة قديمة."""
+    h = hashlib.sha1()
+    for name in ("style.css", "js/engine.js", "js/ui.js"):
+        with open(os.path.join(ROOT, name), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()[:8]
 
 
 def shell(site, title, body, page):
@@ -73,12 +76,12 @@ def shell(site, title, body, page):
 %s
 </main>
 <footer><div class="wrap">%s</div></footer>
-<script src="js/engine.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/engine.js?v=%s"></script>
+<script src="js/ui.js?v=%s"></script>
 </body>
 </html>
 """ % (esc(title), esc(site["tagline"]), esc(title), esc(site["tagline"]),
-       css_version(), esc(site["name"]), nav, body, esc(site["footer"]))
+       css_version(), esc(site["name"]), nav, body, esc(site["footer"]), css_version(), css_version())
 
 
 def index_page(site):
