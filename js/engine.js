@@ -320,10 +320,114 @@
     return best ? best.moves : [];
   }
 
+  /* ---------- سينيت: قواعد تيموثي كيندال المُعاد بناؤها (خمس قطع لكل لاعب) ---------- */
+  // قطعة: 0 = خارج اللوحة تنتظر، 1..30 = بيت، 31 = خرجت وسُجّلت.
+  function senetNew() { return { w: [0, 0, 0, 0, 0], b: [0, 0, 0, 0, 0], turn: 'w' }; }
+  function senetRoll(rnd) {
+    var r = rnd || Math.random, white = 0, i;
+    for (i = 0; i < 4; i++) if (r() < 0.5) white++;
+    return white === 0 ? 5 : white;
+  }
+  function senetOdds() {
+    var c = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, n, b, k;
+    for (n = 0; n < 16; n++) { k = 0; for (b = 0; b < 4; b++) if ((n >> b) & 1) k++; c[k === 0 ? 5 : k]++; }
+    return c;
+  }
+  function senetCopy(s) { return { w: s.w.slice(), b: s.b.slice(), turn: s.turn }; }
+  function senetOcc(s) {
+    var o = new Array(31).fill(null), i;
+    for (i = 0; i < 5; i++) { if (s.w[i] >= 1 && s.w[i] <= 30) o[s.w[i]] = 'w'; if (s.b[i] >= 1 && s.b[i] <= 30) o[s.b[i]] = 'b'; }
+    return o;
+  }
+  function senetOther(side) { return side === 'w' ? 'b' : 'w'; }
+  // أول بيت فارغ خلف البيت h (من h-1 نزولاً)، أو 0 إن لم يوجد
+  function senetBehind(occ, h) { var i; for (i = h - 1; i >= 1; i--) if (!occ[i]) return i; return 0; }
+  // هل في (from, to] بيت يملكه الخصم ضمن صف من ثلاث قطع متتالية فأكثر؟
+  function senetBlocked(occ, from, to, side) {
+    var opp = senetOther(side), i, j, run;
+    for (i = from + 1; i <= to; i++) {
+      if (occ[i] !== opp) continue;
+      run = 1; j = i - 1; while (j >= 1 && occ[j] === opp) { run++; j--; }
+      j = i + 1; while (j <= 30 && occ[j] === opp) { run++; j++; }
+      if (run >= 3) return true;
+    }
+    return false;
+  }
+  function senetRowEmpty(occ) { var i; for (i = 1; i <= 10; i++) if (occ[i]) return false; return true; }
+
+  // النقلات الممكنة لجولة (roll): كل نقلة {from, to: رقم أو 'off'}
+  function senetMoves(s, side, roll) {
+    var occ = senetOcc(s), mine = s[side], seen = {}, out = [], i, pos, to;
+    for (i = 0; i < 5; i++) {
+      pos = mine[i];
+      if (pos === 31 || seen[pos]) continue;
+      seen[pos] = 1;
+      if (pos === 28) { if (roll === 3) out.push({ from: pos, to: 'off' }); continue; }
+      if (pos === 29) { if (roll === 2) out.push({ from: pos, to: 'off' }); continue; }
+      if (pos === 30) { if (roll === 1 || senetRowEmpty(occ)) out.push({ from: pos, to: 'off' }); continue; }
+      to = pos + roll;
+      if (to > 30) continue;
+      if (pos < 26 && to > 26) continue;                  // لا يُتجاوز بيت السعادة
+      if (senetBlocked(occ, pos, to, side)) continue;    // صف ثلاثي للخصم لا يُمرّ عليه
+      if (occ[to] === senetOther(side) && (to === 28 || to === 29)) continue; // لا أسر هناك
+      if (occ[to] === senetOther(side) && senetBlocked(occ, to - 1, to, side)) continue;
+      out.push({ from: pos, to: to });
+    }
+    return out;
+  }
+  function senetApply(s, side, mv) {
+    var n = senetCopy(s), mine = n[side], opp = senetOther(side), i, occ, to, idx = mine.indexOf(mv.from);
+    if (mv.to === 'off') { mine[idx] = 31; return n; }
+    mine[idx] = 0;                                        // نرفعها أولاً فيفرغ بيتها
+    occ = senetOcc(n);
+    to = mv.to;
+    if (to === 27) {                                      // بيت الماء: إلى 15 أو أول فارغ قبله
+      var h = occ[15] ? senetBehind(occ, 15) : 15;
+      mine[idx] = h; return n;
+    }
+    if (occ[to] === opp) {                                // أسر: الخصم يرجع إلى أول فارغ خلفه
+      var oi = n[opp].indexOf(to);
+      mine[idx] = to;
+      occ = senetOcc(n); n[opp][oi] = 0; occ[to] = side;
+      n[opp][oi] = senetBehind(occ, to);
+      return n;
+    }
+    if (occ[to] === side) {                               // بيت يملكه لاعبه: الجديدة ترجع إلى أول فارغ خلفها
+      mine[idx] = senetBehind(occ, to); return n;
+    }
+    mine[idx] = to; return n;
+  }
+  function senetWinner(s) {
+    if (s.w.every(function (p) { return p === 31; })) return 'w';
+    if (s.b.every(function (p) { return p === 31; })) return 'b';
+    return null;
+  }
+  function senetScore(s, side) {
+    var opp = senetOther(side), v = 0;
+    s[side].forEach(function (p) { v += p === 31 ? 45 : p; });
+    s[opp].forEach(function (p) { v -= p === 31 ? 45 : p; });
+    // صف ثلاثي يحجب الخصم
+    var occ = senetOcc(s), i, run = 0;
+    for (i = 1; i <= 30; i++) { if (occ[i] === side) { run++; if (run === 3) v += 4; } else run = 0; }
+    return v;
+  }
+  // level 1: عشوائي. level 2: أفضل وضع تالٍ بالتقييم
+  function senetChoose(s, side, roll, level, rnd) {
+    var mv = senetMoves(s, side, roll), r = rnd || Math.random, best = null, bv = -Infinity, i, v;
+    if (!mv.length) return null;
+    if (level === 1) return mv[Math.floor(r() * mv.length)];
+    for (i = 0; i < mv.length; i++) {
+      v = senetScore(senetApply(s, side, mv[i]), side) + r() * 0.01;
+      if (v > bv) { bv = v; best = mv[i]; }
+    }
+    return best;
+  }
+
   var api = {
     newGame: newGame, clone: clone, sign: sign, allHome: allHome, inHome: inHome,
     singleMoves: singleMoves, applyMove: applyMove, sequences: sequences,
-    legalFirstMoves: legalFirstMoves, aiPlan: aiPlan, aiTune: aiTune, evalState: evalState, rollDice: rollDice, pipCount: pipCount, winner: winner,
+    legalFirstMoves: legalFirstMoves, aiPlan: aiPlan,
+    senetNew: senetNew, senetOdds: senetOdds, senetRoll: senetRoll, senetMoves: senetMoves, senetApply: senetApply, senetWinner: senetWinner, senetChoose: senetChoose, senetOcc: senetOcc, aiTune: aiTune, evalState: evalState, rollDice: rollDice, pipCount: pipCount, winner: winner,
     fifteenSolved: fifteenSolved, inversions: inversions, isSolvable: isSolvable,
     canSlide: canSlide, slide: slide, scramble: scramble,
     nimSum: nimSum, nimTake: nimTake, nimWinning: nimWinning, nimRandom: nimRandom, nimOpponent: nimOpponent, nimOver: nimOver,

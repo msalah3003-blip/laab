@@ -186,5 +186,75 @@ ok('kalah plain move passes the turn', !r.extra && r.state.turn === 1 && r.last 
   }
   ok('hard backgammon AI: legal, max dice, 15 checkers kept', bad === 0, bad);
 })();
+// ---- سينيت ----
+(function () {
+  function S(w, b) { const s = e.senetNew(); for (let i = 0; i < 5; i++) { s.w[i] = w[i] === undefined ? 31 : w[i]; s.b[i] = b[i] === undefined ? 31 : b[i]; } return s; }
+  // احتمالات الرمي: 1:4/16 2:6/16 3:4/16 4:1/16 5:1/16
+  const cnt = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; let seq = 0;
+  for (let n = 0; n < 16; n++) { let k = 0; for (let b = 0; b < 4; b++) if ((n >> b) & 1) k++; cnt[k === 0 ? 5 : k]++; }
+  ok('senet stick odds', cnt[1] === 4 && cnt[2] === 6 && cnt[3] === 4 && cnt[4] === 1 && cnt[5] === 1, cnt);
+  // دخول قطعة جديدة
+  let s = e.senetNew(); let m = e.senetMoves(s, 'w', 3);
+  ok('senet entering pawn goes to house = roll', m.length === 1 && m[0].from === 0 && m[0].to === 3, m);
+  // لا تجاوز لبيت 26
+  s = S([25, 31, 31, 31, 31], []); m = e.senetMoves(s, 'w', 2);
+  ok('senet cannot bypass house 26', m.length === 0, m);
+  s = S([25, 31, 31, 31, 31], []); m = e.senetMoves(s, 'w', 1);
+  ok('senet can land on 26 exactly', m.length === 1 && m[0].to === 26, m);
+  // بيت الماء 27 يعيد إلى 15، أو أول فارغ قبله إن شُغل
+  s = S([26, 31, 31, 31, 31], []); let r = e.senetApply(s, 'w', { from: 26, to: 27 });
+  ok('senet water goes to 15', r.w[0] === 15, r.w);
+  s = S([26, 15, 31, 31, 31], []); r = e.senetApply(s, 'w', { from: 26, to: 27 });
+  ok('senet water goes to first empty before 15 if occupied', r.w[0] === 14, r.w);
+  // الخروج بالأرقام المضبوطة
+  s = S([28, 31, 31, 31, 31], []); ok('house 28 exits only on 3', e.senetMoves(s, 'w', 3).length === 1 && e.senetMoves(s, 'w', 2).length === 0);
+  s = S([29, 31, 31, 31, 31], []); ok('house 29 exits only on 2', e.senetMoves(s, 'w', 2).length === 1 && e.senetMoves(s, 'w', 3).length === 0);
+  s = S([30, 31, 31, 31, 31], [5, 31, 31, 31, 31]); ok('house 30 exits on 1', e.senetMoves(s, 'w', 1).length === 1 && e.senetMoves(s, 'w', 2).length === 0);
+  s = S([30, 31, 31, 31, 31], []); ok('house 30 exits on any roll when first row is empty', e.senetMoves(s, 'w', 4).length === 1);
+  s = S([30, 31, 31, 31, 31], [5, 31, 31, 31, 31]); ok('house 30 needs exact 1 when first row has a pawn', e.senetMoves(s, 'w', 4).length === 0);
+  // أسر
+  s = S([10, 31, 31, 31, 31], [12, 31, 31, 31, 31]); r = e.senetApply(s, 'w', { from: 10, to: 12 });
+  ok('senet capture sends opponent to the first empty house behind the target', r.w[0] === 12 && r.b[0] === 11, r);
+  // لا أسر في 28 و29
+  s = S([27 - 1, 31, 31, 31, 31], [28, 31, 31, 31, 31]);
+  ok('no capture on 28', e.senetMoves(s, 'w', 2).every(x => x.to !== 28));
+  // قطعة على بيت قطعتك: ترجع إلى أول فارغ
+  s = S([5, 8, 31, 31, 31], []); r = e.senetApply(s, 'w', { from: 5, to: 8 });
+  ok('senet landing on own pawn sets the new one back to first empty', r.w.includes(8) && r.w.includes(7) && !r.w.includes(5), r.w);
+  // صف ثلاثي يحجب
+  s = S([3, 31, 31, 31, 31], [6, 7, 8, 31, 31]); m = e.senetMoves(s, 'w', 5);
+  ok('three-in-row blocks passing', m.length === 0, m);
+  s = S([3, 31, 31, 31, 31], [6, 7, 31, 31, 31]); m = e.senetMoves(s, 'w', 5);
+  ok('two in a row does not block', m.length === 1, m);
+  // لعبة كاملة تنتهي وتحفظ عدد القطع (5 + 5)
+  let bad = 0, stuck = 0;
+  for (let g2 = 0; g2 < 400; g2++) {
+    let st = e.senetNew(), side = 'w', n = 0;
+    while (!e.senetWinner(st) && n++ < 3000) {
+      const roll = e.senetRoll(); const mv = e.senetChoose(st, side, roll, side === 'w' ? 1 : 2);
+      if (mv) st = e.senetApply(st, side, mv);
+      const occ = e.senetOcc(st); let on = 0; for (let i = 1; i <= 30; i++) if (occ[i]) on++;
+      const total = st.w.filter(p => p >= 1 && p <= 30).length + st.b.filter(p => p >= 1 && p <= 30).length;
+      if (on !== total) bad++;
+      side = side === 'w' ? 'b' : 'w';
+    }
+    if (!e.senetWinner(st)) stuck++;
+  }
+  ok('senet games end and no two pawns ever share a house', bad === 0 && stuck === 0, [bad, stuck]);
+  function match(levelW, levelB, N) {
+    let w = 0;
+    for (let g2 = 0; g2 < N; g2++) {
+      let st = e.senetNew(), side = g2 % 2 ? 'b' : 'w', n = 0, first = side;
+      while (!e.senetWinner(st) && n++ < 3000) {
+        const mv = e.senetChoose(st, side, e.senetRoll(), side === 'w' ? levelW : levelB); if (mv) st = e.senetApply(st, side, mv); side = side === 'w' ? 'b' : 'w';
+      }
+      if (e.senetWinner(st) === 'w') w++;
+    }
+    return w;
+  }
+  const N = 600; const a = match(1, 2, N), c = match(1, 1, N);
+  console.log('senet: random(white) vs heuristic(black) white wins', a + '/' + N, ' random vs random white wins', c + '/' + N);
+  ok('senet heuristic beats random', a < N * 0.4, a);
+})();
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
