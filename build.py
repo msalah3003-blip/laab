@@ -130,6 +130,7 @@ def game_page(site, data, slug):
     <button class="btn small" data-flip type="button">اتجاه اللوحة: من اليسار</button>
   </div>
   <div class="sticks" data-sticks></div>
+  <p class="off">الدائرة الفاتحة قطعتك، والداكنة قطعة الخصم. البيوت الذهبية هي البيوت المزخرفة: 15 و26 إلى 30.</p>
   <div class="moves" data-moves></div>
   <p class="status" data-status role="status"></p>
   <p class="off" data-log></p>

@@ -102,7 +102,7 @@ button.kpit:disabled{opacity:.45;cursor:default}
 .sh.shx{background:linear-gradient(180deg,#3A2F1E,#241C12);border-color:rgba(243,201,105,.45)}
 .shx .hnum{opacity:.85;color:#F3C969}
 .spawn{position:absolute;bottom:3px;width:12px;height:12px;border-radius:50%;background:var(--cream);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
-.spawn.b{background:var(--dark);box-shadow:inset 0 2px 0 rgba(255,255,255,.22)}
+.spawn.b{background:#A9BACD;border:1px solid #0E1A15;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .sh.has-w{border-color:#F3C969}
 .sticks{display:flex;gap:8px;margin-top:12px;min-height:22px}
 .stick{width:26px;height:10px;border-radius:3px;border:1px solid var(--line);background:#fff}

@@ -507,6 +507,7 @@
         cells.forEach(function (h) {
           var c = el('div', 'sh' + (SEN_NAMES[h] ? ' shx' : '') + (occ[h] ? ' has-' + occ[h] : ''));
           c.setAttribute('data-h', String(h));
+          c.setAttribute('role', 'img');
           c.appendChild(el('span', 'hnum', String(h)));
           var who = occ[h] === 'w' ? 'قطعتك' : occ[h] === 'b' ? 'قطعة الخصم' : 'فارغ';
           c.setAttribute('aria-label', 'البيت ' + h + (SEN_NAMES[h] ? '، ' + SEN_NAMES[h] : '') + '، ' + who);
