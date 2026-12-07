@@ -29,7 +29,7 @@ li{margin:0 0 8px}
 .btn.small{min-height:44px;padding:0 12px;font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row.mt{margin-top:12px}
-.board{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--felt);border-radius:var(--radius);padding:8px;direction:rtl}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:var(--felt);border-radius:var(--radius);padding:3px;direction:rtl}
 .board[data-flip="1"]{direction:ltr}
 .point{position:relative;min-height:84px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:linear-gradient(180deg,var(--felt-2),var(--felt));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 2px;font:inherit;color:var(--cream);cursor:pointer;touch-action:manipulation}
 .point .pnum{font-size:11px;opacity:.65;line-height:1}
