@@ -183,6 +183,16 @@
     var newBtn = root.querySelector('[data-new]');
     var t = E.scramble(200), moves = 0;
 
+    function slideAt(i) {
+      if (!E.canSlide(t, i)) return false;
+      var blankWas = t.indexOf(0);
+      t = E.slide(t, i); moves++;
+      draw();
+      var moved = grid.children[blankWas];
+      if (moved && !moved.disabled) moved.focus();
+      return true;
+    }
+
     function draw() {
       grid.textContent = '';
       t.forEach(function (v, i) {
@@ -190,22 +200,259 @@
         b.type = 'button';
         b.disabled = !v;
         b.setAttribute('aria-label', v ? 'مربع ' + v : 'الفراغ');
-        b.addEventListener('click', function () {
-          if (!E.canSlide(t, i)) return;
-          var blankWas = t.indexOf(0);
-          t = E.slide(t, i); moves++;
-          draw();
-          var moved = grid.children[blankWas];
-          if (moved && !moved.disabled) moved.focus();
-        });
+        b.addEventListener('click', function () { slideAt(i); });
         grid.appendChild(b);
       });
       movesEl.textContent = 'النقلات: ' + iso(String(moves));
       var done = t.every(function (v, i) { return v === (i + 1) % 16; });
       statusEl.textContent = done ? 'رتّبتها. أحسنت.' : 'حرّك أي مربع ملاصق للفراغ.';
     }
+
+    // الأسهم: المربع يتحرك في اتجاه السهم (حسب ما تراه على الشاشة، يمين أو يسار)
+    document.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown') return;
+      if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      var tag = ev.target && ev.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (!(root.contains(ev.target) || ev.target === document.body)) return;
+      ev.preventDefault();
+      var b = t.indexOf(0), row = Math.floor(b / 4), col = b % 4;
+      var rtl = getComputedStyle(grid).direction === 'rtl';
+      var from = -1;
+      // المربع الذي يتحرك إلى الفراغ يأتي من الجهة المعاكسة للسهم
+      if (k === 'ArrowUp' && row < 3) from = b + 4;
+      else if (k === 'ArrowDown' && row > 0) from = b - 4;
+      else if (k === 'ArrowLeft') { var c1 = rtl ? col - 1 : col + 1; if (c1 >= 0 && c1 < 4) from = row * 4 + c1; }
+      else if (k === 'ArrowRight') { var c2 = rtl ? col + 1 : col - 1; if (c2 >= 0 && c2 < 4) from = row * 4 + c2; }
+      if (from >= 0) slideAt(from);
+    });
     newBtn.addEventListener('click', function () { t = E.scramble(200); moves = 0; draw(); });
     draw();
+  }
+
+  /* ================= نيم ================= */
+  var HEAP_NAMES = ['الأولى', 'الثانية', 'الثالثة'];
+  function bin3(n) { var s = n.toString(2); while (s.length < 3) s = '0' + s; return s; }
+
+  function initNim(root) {
+    var heapsBox = root.querySelector('[data-heaps]');
+    var statusBox = root.querySelector('[data-status]');
+    var logBox = root.querySelector('[data-log]');
+    var hintBox = root.querySelector('[data-hintbox]');
+    var newBtn = root.querySelector('[data-new]');
+    var whoBtn = root.querySelector('[data-who]');
+    var hintBtn = root.querySelector('[data-hint]');
+    var h, turn, hintMove, over, busy, oppStarts = false;
+
+    function reset(initial) {
+      h = [3, 4, 5]; over = false; busy = false; hintMove = null;
+      hintBox.textContent = ''; logBox.textContent = '';
+      turn = oppStarts ? 'opp' : 'me';
+      draw();
+      if (turn === 'opp') { busy = true; setTimeout(oppMove, 700); }
+      else if (initial !== true) focusFirst();
+    }
+
+    function focusFirst() {
+      var b = heapsBox.querySelector('.stone');
+      if (b) b.focus();
+    }
+
+    function describe(heap, take) { return 'أخذ ' + iso(String(take)) + ' من الكومة ' + HEAP_NAMES[heap]; }
+
+    function draw() {
+      heapsBox.textContent = '';
+      h.forEach(function (n, hi) {
+        var row = el('div', 'heap');
+        row.setAttribute('role', 'group');
+        row.setAttribute('aria-label', 'الكومة ' + HEAP_NAMES[hi] + '، فيها ' + n);
+        row.appendChild(el('span', 'heapname', 'الكومة ' + HEAP_NAMES[hi]));
+        var stones = el('div', 'stones');
+        for (var k = 1; k <= n; k++) {
+          (function (k) {
+            var b = el('button', 'stone', String(k));
+            b.type = 'button';
+            b.setAttribute('aria-label', 'خذ ' + k + ' من الكومة ' + HEAP_NAMES[hi]);
+            b.disabled = over || turn !== 'me' || busy;
+            if (hintMove && hintMove.heap === hi && k === hintMove.take) b.classList.add('hint');
+            function pre(on) {
+              [].forEach.call(stones.children, function (s) { s.classList.toggle('pre', on && +s.textContent <= k); });
+            }
+            b.addEventListener('mouseenter', function () { pre(true); });
+            b.addEventListener('mouseleave', function () { pre(false); });
+            b.addEventListener('focus', function () { pre(true); });
+            b.addEventListener('blur', function () { pre(false); });
+            b.addEventListener('click', function () { mine(hi, k); });
+            stones.appendChild(b);
+          })(k);
+        }
+        row.appendChild(stones);
+        heapsBox.appendChild(row);
+      });
+      var left = h.reduce(function (a, b) { return a + b; }, 0);
+      if (over) statusBox.textContent = turn === 'me' ? 'أخذتَ الحجر الأخير وفزت.' : 'أخذ الخصم الحجر الأخير. فاز الخصم.';
+      else statusBox.textContent = turn === 'me' ? 'دورك: المس الحجر الذي رقمه عدد ما تريد أخذه. المتبقي ' + iso(String(left)) + '.' : 'الخصم يفكر.';
+      whoBtn.textContent = 'يبدأ: ' + (oppStarts ? 'الخصم' : 'أنت');
+      hintBtn.disabled = over || turn !== 'me' || busy;
+    }
+
+    function mine(heap, take) {
+      if (over || turn !== 'me' || busy) return;
+      h = E.nimTake(h, heap, take); hintMove = null; hintBox.textContent = '';
+      logBox.textContent = 'أنت ' + describe(heap, take) + '.';
+      if (E.nimOver(h)) { over = true; draw(); newBtn.focus(); return; }
+      turn = 'opp'; busy = true; draw();
+      setTimeout(oppMove, 700);
+    }
+
+    function oppMove() {
+      var m = E.nimOpponent(h);
+      h = E.nimTake(h, m.heap, m.take);
+      logBox.textContent = 'الخصم ' + describe(m.heap, m.take) + '.';
+      busy = false;
+      if (E.nimOver(h)) { over = true; draw(); newBtn.focus(); return; }
+      turn = 'me'; draw(); focusFirst();
+    }
+
+    hintBtn.addEventListener('click', function () {
+      var x = E.nimSum(h), w = E.nimWinning(h);
+      var calc = 'بالثنائي: ' + h.map(function (n) { return iso(bin3(n)); }).join(' و') + '. مجموع نيم ' + iso(bin3(x)) + ' أي ' + iso(String(x)) + '.';
+      if (!w) hintBox.textContent = calc + ' المجموع صفر: لا نقلة رابحة لك الآن إلا أن يخطئ الخصم. خذ حجراً واحداً وانتظر.';
+      else {
+        hintBox.textContent = calc + ' الرابحة: خذ ' + iso(String(w.take)) + ' من الكومة ' + HEAP_NAMES[w.heap] + ' لتترك المجموع صفراً.';
+        hintMove = w; draw();
+      }
+    });
+
+    newBtn.addEventListener('click', function () { reset(); });
+    whoBtn.addEventListener('click', function () { oppStarts = !oppStarts; reset(); });
+
+    // الأسهم: يمين ويسار داخل الكومة، وفوق وتحت بين الأكوام
+    heapsBox.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown') return;
+      var cur = ev.target.closest('.stone'); if (!cur) return;
+      ev.preventDefault();
+      var row = cur.closest('.heap'), rows = [].slice.call(heapsBox.querySelectorAll('.heap'));
+      var stonesHere = [].slice.call(row.querySelectorAll('.stone'));
+      var idx = stonesHere.indexOf(cur), target = null;
+      var rtl = getComputedStyle(row.querySelector('.stones')).direction === 'rtl';
+      var step = (k === 'ArrowRight') ? (rtl ? -1 : 1) : (k === 'ArrowLeft') ? (rtl ? 1 : -1) : 0;
+      if (step) target = stonesHere[idx + step];
+      else {
+        var r2 = rows[rows.indexOf(row) + (k === 'ArrowDown' ? 1 : -1)];
+        if (r2) { var s2 = r2.querySelectorAll('.stone'); target = s2[Math.min(idx, s2.length - 1)]; }
+      }
+      if (target) target.focus();
+    });
+    reset(true);
+  }
+
+  /* ================= مانكالا (كالاه) ================= */
+  function initKalah(root) {
+    var board = root.querySelector('[data-board]');
+    var statusBox = root.querySelector('[data-status]');
+    var logBox = root.querySelector('[data-log]');
+    var newBtn = root.querySelector('[data-new]');
+    var levelBtn = root.querySelector('[data-level]');
+    var flipBtn = root.querySelector('[data-flip]');
+    var st, level = 1, busy = false, flipped = false;
+
+    function reset(initial) { st = E.kalahNew(); busy = false; logBox.textContent = ''; draw(); if (initial !== true) focusPit(); }
+
+    function pitEl(i, mine) {
+      var n = st.pits[i], b = el(mine ? 'button' : 'div', 'kpit' + (mine ? ' mine' : ' theirs'));
+      var num = el('span', 'kcount', String(n));
+      b.appendChild(num);
+      b.appendChild(el('span', 'klabel', mine ? 'حفرة ' + (i + 1) : 'حفرة ' + (i - 6)));
+      if (mine) {
+        b.type = 'button';
+        b.setAttribute('data-pit', i);
+        b.disabled = st.over || st.turn !== 0 || busy || n === 0;
+        b.setAttribute('aria-label', 'حفرتك ' + (i + 1) + '، فيها ' + n + ' بذور');
+        b.addEventListener('click', function () { playMine(i); });
+      } else {
+        b.setAttribute('aria-label', 'حفرة الخصم ' + (i - 6) + '، فيها ' + n + ' بذور');
+      }
+      return b;
+    }
+
+    function draw() {
+      board.textContent = '';
+      board.setAttribute('dir', flipped ? 'rtl' : 'ltr');
+      var oppStore = el('div', 'kstore opp', 'مخزن الخصم: ' + iso(String(st.pits[13])));
+      oppStore.setAttribute('aria-label', 'مخزن الخصم فيه ' + st.pits[13]);
+      board.appendChild(oppStore);
+      var top = el('div', 'krow');
+      // الصف العلوي يُقرأ من اليمين إلى اليسار عندما يكون اتجاه اللوحة الافتراضي: حفر الخصم 1 إلى 6
+      for (var i = 12; i >= 7; i--) top.appendChild(pitEl(i, false));
+      board.appendChild(top);
+      var bottom = el('div', 'krow');
+      for (var j = 0; j <= 5; j++) bottom.appendChild(pitEl(j, true));
+      board.appendChild(bottom);
+      var myStore = el('div', 'kstore mine', 'مخزنك: ' + iso(String(st.pits[6])));
+      myStore.setAttribute('aria-label', 'مخزنك فيه ' + st.pits[6]);
+      board.appendChild(myStore);
+      flipBtn.textContent = 'اتجاه اللوحة: ' + (flipped ? 'مع الساعة' : 'عكس الساعة');
+      levelBtn.textContent = 'الخصم: ' + (level === 1 ? 'مبتدئ' : 'متمرّس');
+      if (st.over) {
+        var w = E.kalahWinner(st), a = st.pits[6], b = st.pits[13];
+        statusBox.textContent = (w === 0 ? 'فزت ' : w === 1 ? 'فاز الخصم ' : 'تعادلتما ') + iso(a + ' - ' + b) + '.';
+      } else if (st.turn === 0) statusBox.textContent = 'دورك: اختر إحدى حفرك في الصف السفلي.';
+      else statusBox.textContent = 'الخصم يلعب.';
+    }
+
+    function focusPit(prefer) {
+      var want = prefer != null ? board.querySelector('.kpit.mine[data-pit="' + prefer + '"]:not([disabled])') : null;
+      var f = want || board.querySelector('.kpit.mine:not([disabled])');
+      if (f) f.focus();
+    }
+
+    function describe(who, pit, res) {
+      var s = (who === 0 ? 'أنت لعبت الحفرة ' + (pit + 1) : 'الخصم لعب الحفرة ' + (pit - 6)) + ' (' + iso(String(res.sown)) + ' بذور)';
+      if (res.extra) s += '، وسقطت آخر بذرة في المخزن: دور إضافي';
+      else if (res.capture) s += '، وأسر ' + iso(String(res.capture)) + ' بذور';
+      return s + '.';
+    }
+
+    function playMine(pit) {
+      if (st.over || st.turn !== 0 || busy) return;
+      var res = E.kalahPlay(st, pit);
+      if (!res) return;
+      st = res.state; logBox.textContent = describe(0, pit, res);
+      draw();
+      if (st.over) { newBtn.focus(); return; }
+      if (st.turn === 0) { focusPit(pit); return; }
+      busy = true; setTimeout(oppTurn, 800);
+    }
+
+    function oppTurn() {
+      var pit = E.kalahChoose(st, level);
+      var res = E.kalahPlay(st, pit);
+      st = res.state;
+      logBox.textContent = describe(1, pit, res);
+      draw();
+      if (st.over) { busy = false; newBtn.focus(); return; }
+      if (st.turn === 1) { setTimeout(oppTurn, 800); return; }
+      busy = false; draw(); focusPit();
+    }
+
+    newBtn.addEventListener('click', function () { reset(); });
+    levelBtn.addEventListener('click', function () { level = level === 1 ? 2 : 1; reset(); });
+    flipBtn.addEventListener('click', function () { flipped = !flipped; draw(); });
+
+    board.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      if (k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      var cur = ev.target.closest('.kpit.mine'); if (!cur) return;
+      var pits = [].slice.call(board.querySelectorAll('.kpit.mine:not([disabled])'));
+      pits.sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
+      var i = pits.indexOf(cur), n = pits[i + (k === 'ArrowRight' ? 1 : -1)];
+      ev.preventDefault();
+      if (n) n.focus();
+    });
+    reset(true);
   }
 
   /* ================= مثال محسوب ================= */
@@ -221,6 +468,29 @@
     function renderFifteen(pos) {
       var box = el('div', 'exgrid');
       pos.forEach(function (v) { box.appendChild(el('span', 'tile' + (v ? '' : ' empty'), v ? String(v) : '')); });
+      return box;
+    }
+    function renderNim(frame) {
+      var box = el('div', 'heaps ex');
+      frame.heaps.forEach(function (n, hi) {
+        var row = el('div', 'heap');
+        row.appendChild(el('span', 'heapname', 'الكومة ' + HEAP_NAMES[hi]));
+        var stones = el('div', 'stones');
+        for (var k = 0; k < n; k++) stones.appendChild(el('span', 'stone static'));
+        row.appendChild(stones);
+        box.appendChild(row);
+      });
+      return box;
+    }
+    function renderKalah(frame) {
+      var box = el('div', 'kalah ex'), p = frame.pits;
+      box.setAttribute('dir', 'ltr');
+      box.appendChild(el('div', 'kstore opp', 'مخزن الخصم: ' + iso(String(p[13]))));
+      var top = el('div', 'krow'), bot = el('div', 'krow'), i;
+      for (i = 12; i >= 7; i--) top.appendChild(el('div', 'kpit theirs', null)).appendChild(el('span', 'kcount', String(p[i])));
+      for (i = 0; i <= 5; i++) bot.appendChild(el('div', 'kpit mine', null)).appendChild(el('span', 'kcount', String(p[i])));
+      box.appendChild(top); box.appendChild(bot);
+      box.appendChild(el('div', 'kstore mine', 'مخزنك: ' + iso(String(p[6]))));
       return box;
     }
     function renderTaawla(frame) {
@@ -248,11 +518,17 @@
       var f = frames[i] || {};
       out.textContent = '';
       if (kind === 'fifteen') out.appendChild(renderFifteen(f.pos));
+      else if (kind === 'nim') out.appendChild(renderNim(f));
+      else if (kind === 'kalah') out.appendChild(renderKalah(f));
       else out.appendChild(renderTaawla(f));
       var extra = '';
       if (kind === 'fifteen' && f.pos) {
         var inv = E.inversions(f.pos), blank = f.pos.indexOf(0), rowFromBottom = 4 - Math.floor(blank / 4);
         extra = ' الانعكاسات هنا ' + iso(String(inv)) + ' وصف الفراغ من الأسفل ' + iso(String(rowFromBottom)) + '، والمجموع ' + iso(String(inv + rowFromBottom)) + '، وهو ' + ((inv + rowFromBottom) % 2 ? 'فردي، أي أن الوضع قابل للحل.' : 'زوجي، أي أن الوضع غير قابل للحل.');
+      }
+      if (kind === 'nim' && f.heaps) {
+        var x = E.nimSum(f.heaps);
+        extra = ' بالثنائي: ' + f.heaps.map(function (n) { return iso(bin3(n)); }).join(' و') + '. مجموع نيم ' + iso(bin3(x)) + (x === 0 ? '، أي صفر.' : '، أي ' + iso(String(x)) + '.');
       }
       txt.textContent = (f.text || '') + extra;
       prev.disabled = i === 0;
@@ -267,6 +543,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     var t = document.querySelector('[data-game="taawla"]'); if (t) initTaawla(t);
     var f = document.querySelector('[data-game="fifteen"]'); if (f) initFifteen(f);
+    var n = document.querySelector('[data-game="nim"]'); if (n) initNim(n);
+    var kk = document.querySelector('[data-game="kalah"]'); if (kk) initKalah(kk);
     var x = document.querySelector('[data-example]'); if (x) initExample(x);
   });
 })();

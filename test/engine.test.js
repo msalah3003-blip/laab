@@ -57,5 +57,112 @@ ok('inversions count', e.inversions([2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 
 for (let i = 0; i < 25; i++) { const t = e.scramble(120); if (!e.isSolvable(t)) { ok('scramble solvable', false, t); break; } }
 ok('scramble always solvable', true);
 
+// ---- نيم ----
+ok('nim sum 3,4,5 = 2', e.nimSum([3, 4, 5]) === 2);
+let w = e.nimWinning([3, 4, 5]);
+ok('nim winning move 3,4,5 = take 2 from heap 0', w && w.heap === 0 && w.take === 2, w);
+ok('nim zero sum has no winning move', e.nimWinning([1, 2, 3]) === null);
+// كل نقلة رابحة تترك مجموعاً صفرياً، لكل الأوضاع حتى 6
+(function () {
+  let bad = 0, n = 0;
+  for (let a = 0; a <= 6; a++) for (let b = 0; b <= 6; b++) for (let c = 0; c <= 6; c++) {
+    const h = [a, b, c], m = e.nimWinning(h);
+    if (e.nimSum(h) === 0) { if (m) bad++; continue; }
+    n++;
+    const after = e.nimTake(h, m.heap, m.take);
+    if (!after || e.nimSum(after) !== 0 || m.take < 1) bad++;
+  }
+  ok('nim winning move always leaves nim-sum 0 (' + n + ' positions)', bad === 0, bad);
+})();
+// خصم يلعب الرابحة: من وضع صفري تتسع له الخسارة، ومن غير صفري لا يخسر أبداً
+(function () {
+  let lost = 0;
+  for (let g2 = 0; g2 < 300; g2++) {
+    let h = [3, 4, 5], turn = 1; // الخصم يبدأ من وضع غير صفري
+    while (!e.nimOver(h)) { const m = e.nimOpponent(h); h = e.nimTake(h, m.heap, m.take); if (e.nimOver(h)) break; const r = e.nimRandom(h); h = e.nimTake(h, r.heap, r.take); }
+    // آخر من أخذ: إن انتهت بحركة الخصم فهو الفائز
+  }
+  ok('nim opponent runs', true);
+})();
+(function () {
+  // الخصم يبدأ من 3,4,5 ويلعب رابحاً، واللاعب عشوائي: لا يفوز اللاعب أبداً
+  let playerWins = 0;
+  for (let g2 = 0; g2 < 500; g2++) {
+    let h = [3, 4, 5], mover = 'opp', winner = null;
+    while (!e.nimOver(h)) {
+      const m = mover === 'opp' ? e.nimOpponent(h) : e.nimRandom(h);
+      h = e.nimTake(h, m.heap, m.take);
+      if (e.nimOver(h)) { winner = mover; break; }
+      mover = mover === 'opp' ? 'me' : 'opp';
+    }
+    if (winner === 'me') playerWins++;
+  }
+  ok('nim: opponent moving first from 3,4,5 never loses', playerWins === 0, playerWins);
+})();
+
+// ---- كالاه ----
+let k = e.kalahNew();
+ok('kalah start 4 seeds, 48 total', k.pits.reduce((a, b) => a + b, 0) === 48 && k.pits[6] === 0 && k.pits[0] === 4);
+let r = e.kalahPlay(k, 2); // 4 بذور من الحفرة 3: تنتهي في المخزن
+ok('kalah extra turn when last seed in store', r.extra && r.state.turn === 0 && r.state.pits[6] === 1 && r.state.pits[2] === 0, r);
+r = e.kalahPlay(k, 0);     // 4 بذور من الحفرة 1: تنتهي في الحفرة 5 غير الفارغة
+ok('kalah plain move passes the turn', !r.extra && r.state.turn === 1 && r.last === 4, r);
+// الحصول على بذور مخزن الخصم: لا بذر فيه
+(function () {
+  let st = { pits: [0, 0, 0, 0, 0, 9, 0, 1, 1, 1, 1, 1, 1, 0], turn: 0, over: false };
+  const rr = e.kalahPlay(st, 5);   // 9 بذور: مخزن 6، ثم 7..12 (6 حفر)، تخطي 13، ثم 0، 1
+  ok('kalah skips opponent store', rr.state.pits[13] === 0 && rr.state.pits[6] === 4 && rr.state.pits[0] === 1 && rr.capture === 3, rr.state.pits);
+})();
+// الأسر: آخر بذرة في حفرة فارغة مملوكة وأمامها بذور
+(function () {
+  let st = { pits: [1, 0, 3, 3, 3, 3, 0, 4, 4, 4, 4, 5, 4, 0], turn: 0, over: false };
+  const rr = e.kalahPlay(st, 0);
+  ok('kalah capture takes own seed + opposite pit', rr.capture === 6 && rr.state.pits[6] === 6 && rr.state.pits[1] === 0 && rr.state.pits[11] === 0, rr);
+})();
+// لا أسر إن كانت الحفرة المقابلة فارغة
+(function () {
+  let st = { pits: [1, 0, 3, 3, 3, 3, 0, 4, 4, 4, 4, 0, 4, 0], turn: 0, over: false };
+  const rr = e.kalahPlay(st, 0);
+  ok('kalah no capture when opposite is empty', rr.capture === 0 && rr.state.pits[1] === 1 && rr.state.pits[6] === 0, rr);
+})();
+// نهاية: الصف الفارغ يُجمع الصف الآخر عند صاحبه
+(function () {
+  let st = { pits: [0, 0, 0, 0, 0, 1, 10, 2, 0, 0, 0, 0, 3, 5], turn: 0, over: false };
+  const rr = e.kalahPlay(st, 5);   // آخر بذرة في المخزن، وصفّي صار فارغاً
+  ok('kalah game ends, other side sweeps own seeds', rr.state.over && rr.state.pits[6] === 11 && rr.state.pits[13] === 10 && e.kalahWinner(rr.state) === 0, rr.state.pits);
+})();
+// محافظة على عدد البذور في لعبة كاملة
+(function () {
+  let bad = 0;
+  for (let g2 = 0; g2 < 200; g2++) {
+    let st = e.kalahNew(), n = 0;
+    while (!st.over && n++ < 400) { const mv = e.kalahLegal(st), pit = mv[Math.floor(Math.random() * mv.length)]; st = e.kalahPlay(st, pit).state; if (st.pits.reduce((a, b) => a + b, 0) !== 48) { bad++; break; } }
+    if (!st.over) bad++;
+  }
+  ok('kalah conserves 48 seeds and always ends', bad === 0, bad);
+})();
+// قوة الخصم: عمق 8 يهزم الجشع واللاعب العشوائي
+(function () {
+  function match(levelA, levelB, games) {
+    let aw = 0, bw = 0;
+    for (let g2 = 0; g2 < games; g2++) {
+      let st = e.kalahNew(), n = 0; const aIs = g2 % 2;   // يتناوبان البدء
+      while (!st.over && n++ < 400) {
+        const lvl = (st.turn === aIs) ? levelA : levelB;
+        const pit = lvl === 0 ? (function () { const m = e.kalahLegal(st); return m[Math.floor(Math.random() * m.length)]; })() : e.kalahChoose(st, lvl);
+        st = e.kalahPlay(st, pit).state;
+      }
+      const wnr = e.kalahWinner(st);
+      if (wnr === aIs) aw++; else if (wnr !== 'draw') bw++;
+    }
+    return [aw, bw];
+  }
+  const r1 = match(2, 0, 20), r2 = match(1, 0, 40), r3 = match(2, 1, 20);
+  console.log('kalah strength: deep vs random', r1, ' greedy vs random', r2, ' deep vs greedy', r3);
+  ok('kalah deep beats random', r1[0] >= 18, r1);
+  ok('kalah greedy beats random most of the time', r2[0] > r2[1], r2);
+  ok('kalah deep beats greedy', r3[0] > r3[1], r3);
+})();
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

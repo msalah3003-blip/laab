@@ -70,3 +70,26 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding:18px 0 40px;colo
 }
 
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.heaps{display:flex;flex-direction:column;gap:10px;background:var(--felt);border-radius:var(--radius);padding:12px;margin-top:12px}
+.heap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.heapname{color:var(--cream);font-size:14px;min-width:92px}
+.stones{display:flex;gap:6px;flex-wrap:nowrap}
+.stone{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:var(--cream);color:#1B1B1F;font:inherit;font-weight:800;font-size:18px;cursor:pointer;touch-action:manipulation}
+.stone:disabled{opacity:.55;cursor:default}
+.stone.pre{background:#F3C969;border-color:#fff}
+.stone.hint{outline:3px solid var(--accent);outline-offset:2px}
+.stone.static{width:28px;height:28px;cursor:default;font-size:0}
+.heaps.ex .heapname{min-width:92px}
+.hintbox{margin-top:10px;color:var(--ink);font-size:15px;min-height:22px}
+.kalah{display:grid;grid-template-columns:1fr;gap:6px;background:var(--felt);border-radius:var(--radius);padding:8px;margin-top:12px}
+.krow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.kstore{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;background:rgba(255,255,255,.1);color:var(--cream);border:1px solid rgba(255,255,255,.14)}
+.kstore.mine{background:rgba(243,201,105,.2)}
+.kpit{min-height:68px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,var(--felt-2),var(--felt));color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;padding:4px 2px;touch-action:manipulation}
+button.kpit{cursor:pointer}
+button.kpit:disabled{opacity:.45;cursor:default}
+.kpit.mine:not(:disabled){border-color:#F3C969}
+.kcount{font-size:22px;font-weight:800;line-height:1}
+.klabel{font-size:11px;opacity:.7;line-height:1}
+.kalah.ex .kpit{min-height:48px}

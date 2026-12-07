@@ -96,8 +96,9 @@ def index_page(site):
     body = """<h1>%s</h1>
 <p class="lead">%s</p>
 %s
-<p>اللعبتان الجاهزتان الآن هما الطاولة والخمسة عشر. الباقي يُبنى واحداً واحداً، ولا يُنشر منه شيء قبل أن يُلعب فعلاً.</p>""" % (
-        esc(site["name"]), esc(site["intro"]), '<div class="cards">%s</div>' % "".join(cards))
+<p>الألعاب الجاهزة الآن: %s. الباقي يُبنى واحداً واحداً، ولا يُنشر منه شيء قبل أن يُلعب فعلاً.</p>""" % (
+        esc(site["name"]), esc(site["intro"]), '<div class="cards">%s</div>' % "".join(cards),
+        esc("، ".join(c["title"] for c in site["cards"] if c["live"])))
     return shell(site, "%s — %s" % (site["name"], site["tagline"]), body, "index")
 
 
@@ -119,6 +120,29 @@ def game_page(site, data, slug):
   <p class="off" data-off></p>
   <div class="board mt" data-board data-flip="0"></div>
 </div>"""
+    elif slug == "nim":
+        game = """<div class="panel" data-game="nim">
+  <div class="row">
+    <button class="btn" data-new type="button">لعبة جديدة</button>
+    <button class="btn" data-who type="button">يبدأ: أنت</button>
+    <button class="btn small" data-hint type="button">اقترح نقلة</button>
+  </div>
+  <p class="status" data-status role="status"></p>
+  <p class="off" data-log></p>
+  <div class="heaps" data-heaps></div>
+  <p class="hintbox" data-hintbox></p>
+</div>"""
+    elif slug == "mancala":
+        game = """<div class="panel" data-game="kalah">
+  <div class="row">
+    <button class="btn" data-new type="button">لعبة جديدة</button>
+    <button class="btn" data-level type="button">الخصم: مبتدئ</button>
+    <button class="btn small" data-flip type="button">اتجاه اللوحة: عكس الساعة</button>
+  </div>
+  <p class="status" data-status role="status"></p>
+  <p class="off" data-log></p>
+  <div class="kalah" data-board dir="ltr"></div>
+</div>"""
     else:
         game = """<div class="panel" data-game="fifteen">
   <div class="grid15" data-grid></div>
@@ -127,6 +151,7 @@ def game_page(site, data, slug):
   </div>
   <p class="status" data-status></p>
   <p class="off" data-moves></p>
+  <p class="off">بلوحة المفاتيح: Tab للتنقل وEnter أو Space للتحريك، أو الأسهم لتحريك المربع في اتجاهها.</p>
 </div>"""
     frames = json.dumps(data["example"]["frames"], ensure_ascii=False)
     frames_attr = html.escape(frames, quote=True)
@@ -139,9 +164,9 @@ def game_page(site, data, slug):
     <button class="btn small primary" data-next type="button">التالي</button>
   </div>
 </div>""" % (esc(data["example"]["title"]), data["example"]["kind"], frames_attr)
-    src = data["source"]
-    source = """<p class="source">المصدر: <a href="%s" rel="noopener">%s</a> — %s. %s</p>""" % (
-        html.escape(src["url"]), esc(src["title"]), esc(src["read"]), esc(src["note"]))
+    srcs = data.get("sources") or [data["source"]]
+    source = "".join("""<p class="source">المصدر: <a href="%s" rel="noopener">%s</a> — %s. %s</p>""" % (
+        html.escape(s["url"]), esc(s["title"]), esc(s["read"]), esc(s["note"])) for s in srcs)
     body = '<h1>%s</h1>\n<p class="lead">%s</p>\n%s\n%s\n%s\n%s' % (
         esc(data["title"]), esc(data["lead"]), game, example, secs, source)
     return shell(site, "%s — %s" % (data["title"], site["name"]), body, slug)
@@ -151,8 +176,10 @@ def main():
     site = load("site")
     os.makedirs(DIST, exist_ok=True)
     pages = {"index.html": index_page(site)}
-    for slug in ("taawla", "fifteen"):
-        pages[slug + ".html"] = game_page(site, load(slug), slug)
+    for c in site["cards"]:
+        if c["live"]:
+            content = {"mancala": "mancala"}.get(c["slug"], c["slug"])
+            pages[c["slug"] + ".html"] = game_page(site, load(content), c["slug"])
     for name, content in pages.items():
         with open(os.path.join(DIST, name), "w", encoding="utf-8") as f:
             f.write(content)

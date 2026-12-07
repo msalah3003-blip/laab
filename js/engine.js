@@ -171,12 +171,120 @@
     return t;
   }
 
+  /* ---------- نيم (Nim): لعب عادي، آخر من يأخذ يفوز ---------- */
+  function nimSum(h) { return h.reduce(function (a, b) { return a ^ b; }, 0); }
+  function nimTake(h, heap, n) {
+    if (heap < 0 || heap >= h.length || n < 1 || n > h[heap]) return null;
+    var o = h.slice(); o[heap] -= n; return o;
+  }
+  // النقلة الرابحة إن وُجدت: خفّض كومة إلى (حجمها XOR المجموع) حين يكون ذلك أصغر منها
+  function nimWinning(h) {
+    var x = nimSum(h), i;
+    if (x === 0) return null;
+    for (i = 0; i < h.length; i++) {
+      if ((h[i] ^ x) < h[i]) return { heap: i, take: h[i] - (h[i] ^ x) };
+    }
+    return null;
+  }
+  function nimRandom(h, rnd) {
+    var r = rnd || Math.random, opts = [], i;
+    for (i = 0; i < h.length; i++) if (h[i] > 0) opts.push(i);
+    var heap = opts[Math.floor(r() * opts.length)];
+    return { heap: heap, take: 1 + Math.floor(r() * h[heap]) };
+  }
+  // الخصم: يلعب الرابحة حين تكون موجودة، وإلا نقلة عشوائية (لا مفرّ له إن لم تخطئ أنت)
+  function nimOpponent(h, rnd) { return nimWinning(h) || nimRandom(h, rnd); }
+  function nimOver(h) { return h.every(function (v) { return v === 0; }); }
+
+  /* ---------- كالاه (مانكالا الحديثة): ست حفر لكل لاعب وأربع بذور في كل حفرة ---------- */
+  // المصفوفة: 0..5 حفر اللاعب 0، 6 مخزنه، 7..12 حفر اللاعب 1، 13 مخزنه. البذر عكس عقارب الساعة (فهرس يزيد).
+  function kalahNew(seeds) {
+    var s = seeds || 4, p = [], i;
+    for (i = 0; i < 14; i++) p.push((i === 6 || i === 13) ? 0 : s);
+    return { pits: p, turn: 0, over: false };
+  }
+  function kalahStore(player) { return player === 0 ? 6 : 13; }
+  function kalahPitsOf(player) { return player === 0 ? [0, 1, 2, 3, 4, 5] : [7, 8, 9, 10, 11, 12]; }
+  function kalahLegal(st) {
+    if (st.over) return [];
+    return kalahPitsOf(st.turn).filter(function (i) { return st.pits[i] > 0; });
+  }
+  // يعيد حالة جديدة ووصفاً للنقلة: {state, last, extra, capture, sown}
+  function kalahPlay(st, pit) {
+    var s = { pits: st.pits.slice(), turn: st.turn, over: st.over }, me = st.turn, store = kalahStore(me), opp = kalahStore(1 - me);
+    if (st.over || kalahPitsOf(me).indexOf(pit) < 0 || s.pits[pit] === 0) return null;
+    var n = s.pits[pit], i = pit, sown = n;
+    s.pits[pit] = 0;
+    while (n > 0) {
+      i = (i + 1) % 14;
+      if (i === opp) continue;           // لا يُبذر في مخزن الخصم
+      s.pits[i]++; n--;
+    }
+    var extra = false, capture = 0;
+    if (i === store) extra = true;
+    else if (kalahPitsOf(me).indexOf(i) >= 0 && s.pits[i] === 1 && s.pits[12 - i] > 0) {
+      capture = s.pits[i] + s.pits[12 - i];
+      s.pits[store] += capture; s.pits[i] = 0; s.pits[12 - i] = 0;
+    }
+    // نهاية اللعبة: صفّ فارغ، فيذهب ما بقي في الصف الآخر إلى مخزن صاحبه
+    var mine = kalahPitsOf(0).every(function (k) { return s.pits[k] === 0; });
+    var theirs = kalahPitsOf(1).every(function (k) { return s.pits[k] === 0; });
+    if (mine || theirs) {
+      kalahPitsOf(0).forEach(function (k) { s.pits[6] += s.pits[k]; s.pits[k] = 0; });
+      kalahPitsOf(1).forEach(function (k) { s.pits[13] += s.pits[k]; s.pits[k] = 0; });
+      s.over = true;
+    } else {
+      s.turn = extra ? me : 1 - me;
+    }
+    return { state: s, last: i, extra: extra, capture: capture, sown: sown };
+  }
+  function kalahScore(st, player) { return st.pits[kalahStore(player)] - st.pits[kalahStore(1 - player)]; }
+  function kalahWinner(st) {
+    if (!st.over) return null;
+    var d = st.pits[6] - st.pits[13];
+    return d > 0 ? 0 : (d < 0 ? 1 : 'draw');
+  }
+  // بحث ألفا-بيتا بعمق محدود، التقييم فرق المخزنين
+  function kalahSearch(st, depth, a, b, me) {
+    if (depth === 0 || st.over) return kalahScore(st, me);
+    var moves = kalahLegal(st), best, i, v;
+    if (st.turn === me) {
+      best = -Infinity;
+      for (i = 0; i < moves.length; i++) {
+        v = kalahSearch(kalahPlay(st, moves[i]).state, depth - 1, a, b, me);
+        if (v > best) best = v; if (best > a) a = best; if (a >= b) break;
+      }
+    } else {
+      best = Infinity;
+      for (i = 0; i < moves.length; i++) {
+        v = kalahSearch(kalahPlay(st, moves[i]).state, depth - 1, a, b, me);
+        if (v < best) best = v; if (best < b) b = best; if (a >= b) break;
+      }
+    }
+    return best;
+  }
+  // level 1: جشع (أكبر مكسب الآن)، level 2: يفكر بعمق
+  function kalahChoose(st, level, rnd) {
+    var moves = kalahLegal(st), me = st.turn, best = null, bv = -Infinity, i, v, r = rnd || Math.random;
+    if (!moves.length) return null;
+    for (i = 0; i < moves.length; i++) {
+      var res = kalahPlay(st, moves[i]);
+      v = level >= 2 ? kalahSearch(res.state, 8, -Infinity, Infinity, me) : kalahScore(res.state, me) + (res.extra ? 0.5 : 0);
+      v += r() * 0.01;
+      if (v > bv) { bv = v; best = moves[i]; }
+    }
+    return best;
+  }
+
   var api = {
     newGame: newGame, clone: clone, sign: sign, allHome: allHome, inHome: inHome,
     singleMoves: singleMoves, applyMove: applyMove, sequences: sequences,
     legalFirstMoves: legalFirstMoves, rollDice: rollDice, pipCount: pipCount, winner: winner,
     fifteenSolved: fifteenSolved, inversions: inversions, isSolvable: isSolvable,
-    canSlide: canSlide, slide: slide, scramble: scramble
+    canSlide: canSlide, slide: slide, scramble: scramble,
+    nimSum: nimSum, nimTake: nimTake, nimWinning: nimWinning, nimRandom: nimRandom, nimOpponent: nimOpponent, nimOver: nimOver,
+    kalahNew: kalahNew, kalahStore: kalahStore, kalahPitsOf: kalahPitsOf, kalahLegal: kalahLegal, kalahPlay: kalahPlay,
+    kalahWinner: kalahWinner, kalahChoose: kalahChoose
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LaabEngine = api;
