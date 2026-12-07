@@ -423,11 +423,133 @@
     return best;
   }
 
+  /* ---------- الضامة: لوحة 8×8، اثنتا عشرة قطعة، أسر إجباري متسلسل ---------- */
+  // القيمة: 1 قطعة بيضاء، 2 ملك أبيض، -1 قطعة سوداء، -2 ملك أسود. الصف 0 أعلى اللوحة.
+  // الأبيض يتحرك نحو الصف 0، والأسود نحو الصف 7. المربعات الداكنة حيث (r+c) فردي.
+  var DAM_DIRS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  function damaNew() {
+    var b = new Array(64).fill(0), r, c;
+    for (r = 0; r < 3; r++) for (c = 0; c < 8; c++) if ((r + c) % 2 === 1) b[r * 8 + c] = -1;
+    for (r = 5; r < 8; r++) for (c = 0; c < 8; c++) if ((r + c) % 2 === 1) b[r * 8 + c] = 1;
+    return { b: b, turn: 1, quiet: 0 };
+  }
+  function damaCopy(s) { return { b: s.b.slice(), turn: s.turn, quiet: s.quiet }; }
+  function damaOwner(v) { return v > 0 ? 1 : v < 0 ? -1 : 0; }
+  function damaIsKing(v) { return Math.abs(v) === 2; }
+  function damaForward(side) { return side > 0 ? -1 : 1; }
+  function damaLastRow(side) { return side > 0 ? 0 : 7; }
+  function damaIn(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+  // كل مسارات الأسر للقطعة في idx، وكل مسار قائمة {to, caps, path}
+  function damaCapturesFrom(b, side, idx, king) {
+    var out = [], r0 = Math.floor(idx / 8), c0 = idx % 8;
+    function walk(r, c, taken, caps, path) {
+      var moved = false, i, dr, dc, r1, c1, r2, c2, v;
+      for (i = 0; i < 4; i++) {
+        dr = DAM_DIRS[i][0]; dc = DAM_DIRS[i][1];
+        if (!king && dr !== damaForward(side)) continue;   // القطعة البسيطة لا تأسر للخلف أبداً
+        r1 = r + dr; c1 = c + dc; r2 = r + 2 * dr; c2 = c + 2 * dc;
+        if (!damaIn(r2, c2)) continue;
+        v = b[r1 * 8 + c1];
+        if (damaOwner(v) !== -side || taken.indexOf(r1 * 8 + c1) >= 0) continue;
+        if (b[r2 * 8 + c2] !== 0 && !(r2 * 8 + c2 === idx)) continue;
+        moved = true;
+        var nk = !king && r2 === damaLastRow(side);        // الترقية تنهي السلسلة
+        if (nk) out.push({ to: r2 * 8 + c2, caps: caps.concat([r1 * 8 + c1]), path: path.concat([r2 * 8 + c2]) });
+        else walk(r2, c2, taken.concat([r1 * 8 + c1]), caps.concat([r1 * 8 + c1]), path.concat([r2 * 8 + c2]));
+      }
+      if (!moved && caps.length) out.push({ to: r * 8 + c, caps: caps.slice(), path: path.slice() });
+    }
+    walk(r0, c0, [], [], []);
+    return out;
+  }
+  // النقلات القانونية: إن وُجد أسر فهو إجباري، ويختار اللاعب أي مسار شاء
+  function damaMoves(s, side) {
+    var caps = [], plain = [], i, r, c, v, k, dr, dc, r1, c1;
+    for (i = 0; i < 64; i++) {
+      v = s.b[i];
+      if (damaOwner(v) !== side) continue;
+      var seqs = damaCapturesFrom(s.b, side, i, damaIsKing(v));
+      for (k = 0; k < seqs.length; k++) { seqs[k].from = i; caps.push(seqs[k]); }
+    }
+    if (caps.length) return caps;
+    for (i = 0; i < 64; i++) {
+      v = s.b[i];
+      if (damaOwner(v) !== side) continue;
+      r = Math.floor(i / 8); c = i % 8;
+      for (k = 0; k < 4; k++) {
+        dr = DAM_DIRS[k][0]; dc = DAM_DIRS[k][1];
+        if (!damaIsKing(v) && dr !== damaForward(side)) continue;
+        r1 = r + dr; c1 = c + dc;
+        if (!damaIn(r1, c1) || s.b[r1 * 8 + c1] !== 0) continue;
+        plain.push({ from: i, to: r1 * 8 + c1, caps: [], path: [r1 * 8 + c1] });
+      }
+    }
+    return plain;
+  }
+  function damaApply(s, mv) {
+    var n = damaCopy(s), v = n.b[mv.from], side = damaOwner(v), i;
+    n.b[mv.from] = 0;
+    for (i = 0; i < mv.caps.length; i++) n.b[mv.caps[i]] = 0;
+    var king = damaIsKing(v) || Math.floor(mv.to / 8) === damaLastRow(side);
+    n.b[mv.to] = king ? 2 * side : side;
+    n.quiet = mv.caps.length ? 0 : n.quiet + 1;
+    n.turn = -side;
+    return n;
+  }
+  function damaWinner(s) {
+    var a = damaMoves(s, 1), b = damaMoves(s, -1);
+    if (s.quiet >= 100) return 'draw';                     // اختيارنا: 50 دوراً بلا أسر ولا ترقية
+    if (!a.length && !b.length) return 'draw';
+    if (!a.length) return 'b';
+    if (!b.length) return 'w';
+    return null;
+  }
+  function damaScore(s, side) {
+    var v = 0, i, p;
+    for (i = 0; i < 64; i++) {
+      p = s.b[i];
+      if (!p) continue;
+      var own = damaOwner(p) === side;
+      var val = Math.abs(p) === 2 ? 5 : 1;
+      if (own) {
+        v += val;
+        if (Math.abs(p) === 1) v += (side > 0 ? (7 - Math.floor(i / 8)) : Math.floor(i / 8)) * 0.05;
+      } else v -= val;
+    }
+    return v;
+  }
+  // بحث بالسلب الأقصى مع تقليم ألفا-بيتا. العمق 1 هو التقييم المباشر.
+  function damaSearch(s, side, depth, alpha, beta) {
+    var mv = damaMoves(s, side), i, v, best = -Infinity, nx;
+    if (!mv.length) return -1000 + depth;                 // من لا نقلة له خسر
+    if (depth <= 0) return damaScore(s, side);
+    for (i = 0; i < mv.length; i++) {
+      nx = damaApply(s, mv[i]);
+      v = -damaSearch(nx, -side, depth - 1, -beta, -alpha);
+      if (v > best) best = v;
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function damaChoose(s, side, level, rnd) {
+    var mv = damaMoves(s, side), r = rnd || Math.random, best = null, bv = -Infinity, i, v, depth;
+    if (!mv.length) return null;
+    if (level === 1) return mv[Math.floor(r() * mv.length)];
+    depth = level >= 2 ? 6 : 4;
+    for (i = 0; i < mv.length; i++) {
+      v = -damaSearch(damaApply(s, mv[i]), -side, depth - 1, -Infinity, Infinity) + r() * 0.001;
+      if (v > bv) { bv = v; best = mv[i]; }
+    }
+    return best;
+  }
+
   var api = {
     newGame: newGame, clone: clone, sign: sign, allHome: allHome, inHome: inHome,
     singleMoves: singleMoves, applyMove: applyMove, sequences: sequences,
     legalFirstMoves: legalFirstMoves, aiPlan: aiPlan,
-    senetNew: senetNew, senetOdds: senetOdds, senetRoll: senetRoll, senetMoves: senetMoves, senetApply: senetApply, senetWinner: senetWinner, senetChoose: senetChoose, senetOcc: senetOcc, aiTune: aiTune, evalState: evalState, rollDice: rollDice, pipCount: pipCount, winner: winner,
+    damaNew: damaNew, damaMoves: damaMoves, damaApply: damaApply, damaWinner: damaWinner, damaChoose: damaChoose, damaScore: damaScore, senetNew: senetNew, senetOdds: senetOdds, senetRoll: senetRoll, senetMoves: senetMoves, senetApply: senetApply, senetWinner: senetWinner, senetChoose: senetChoose, senetOcc: senetOcc, aiTune: aiTune, evalState: evalState, rollDice: rollDice, pipCount: pipCount, winner: winner,
     fifteenSolved: fifteenSolved, inversions: inversions, isSolvable: isSolvable,
     canSlide: canSlide, slide: slide, scramble: scramble,
     nimSum: nimSum, nimTake: nimTake, nimWinning: nimWinning, nimRandom: nimRandom, nimOpponent: nimOpponent, nimOver: nimOver,

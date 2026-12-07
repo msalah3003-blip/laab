@@ -256,5 +256,75 @@ ok('kalah plain move passes the turn', !r.extra && r.state.turn === 1 && r.last 
   console.log('senet: random(white) vs heuristic(black) white wins', a + '/' + N, ' random vs random white wins', c + '/' + N);
   ok('senet heuristic beats random', a < N * 0.4, a);
 })();
+// ---- الضامة ----
+(function () {
+  function D(white, black, turn) {
+    const s = e.damaNew(); s.b = new Array(64).fill(0);
+    white.forEach(i => s.b[i] = 1); black.forEach(i => s.b[i] = -1);
+    s.turn = turn || 1; return s;
+  }
+  const st = e.damaNew();
+  ok('dama setup 12 each', st.b.filter(v => v === 1).length === 12 && st.b.filter(v => v === -1).length === 12, st.b.join(''));
+  ok('dama men sit on dark squares only', st.b.every((v, i) => v === 0 || (Math.floor(i / 8) + i % 8) % 2 === 1));
+  // قطعة بسيطة: خطوة واحدة للأمام فقط. الصف 5 أبيض، الصف 0 أعلى
+  let s = D([41], []); let m = e.damaMoves(s, 1);
+  ok('dama man moves only diagonally forward', m.length === 2 && m.every(x => x.to === 32 || x.to === 34), m);
+  // الأسر إجباري: إن وُجد أسر لا تُعرض النقلات العادية
+  s = D([41, 43], [34]); m = e.damaMoves(s, 1);
+  ok('dama capture is compulsory', m.length === 2 && m.every(x => x.caps.length === 1), m);
+  // القطعة البسيطة لا تأسر للخلف
+  s = D([41], [50]); m = e.damaMoves(s, 1);
+  ok('dama man cannot capture backwards', m.every(x => x.caps.length === 0), m);
+  // الملك يأسر للخلف
+  s = D([], [50]); s.b[41] = 2; m = e.damaMoves(s, 1);
+  ok('dama king captures backwards', m.some(x => x.caps.length === 1 && x.to === 59), m);
+  // أسر متسلسل: قطعتان يمكن أسرهما في مسار واحد
+  s = D([], [34, 20]); s.b[41] = 2; m = e.damaMoves(s, 1);
+  const chain = m.filter(x => x.caps.length === 2);
+  ok('dama chain capture exists as one sequence', chain.length >= 1 && chain[0].path.length === 2, m.map(x => x.caps.length));
+  // الترقية في نهاية الأسر تُنهي السلسلة
+  s = D([], [11]); s.b[20] = 1; m = e.damaMoves(s, 1);
+  const prom = m.filter(x => x.caps.length === 1);
+  ok('dama promotion on last row', prom.length === 1, m);
+  let r2 = e.damaApply(s, prom[0]);
+  ok('dama promoted piece is a king', r2.b[prom[0].to] === 2, r2.b[prom[0].to]);
+  // الحسم: خصم بلا قطع أو بلا نقلات
+  s = D([41], []); ok('dama win when opponent has no pieces', e.damaWinner(s) === 'w');
+  s = D([41], [57]); ok('dama win when opponent is blocked', e.damaWinner(s) === 'w', e.damaMoves(s, -1).length);
+  // ألعاب كاملة: تنتهي، والقطع لا تزيد
+  let bad = 0, noEnd = 0, w = 0, l = 0, d = 0;
+  for (let g = 0; g < 300; g++) {
+    let cur = e.damaNew(), n = 0, cnt0 = 24;
+    while (!e.damaWinner(cur) && n++ < 500) {
+      const side = cur.turn, mv = e.damaChoose(cur, side, 1);
+      if (!mv) break;
+      cur = e.damaApply(cur, mv);
+      const cnt = cur.b.filter(v => v !== 0).length;
+      if (cnt > cnt0) bad++;
+      cnt0 = cnt;
+    }
+    const r = e.damaWinner(cur);
+    if (r === 'w') w++; else if (r === 'b') l++; else if (r === 'draw') d++; else noEnd++;
+  }
+  ok('dama games finish and pieces never increase', bad === 0 && noEnd === 0, [bad, noEnd, w, l, d]);
+  function match(humanLevel, aiLevel, N, seed) {
+    let hw = 0, dr = 0;
+    for (let g = 0; g < N; g++) {
+      let cur = e.damaNew(), n = 0;
+      while (!e.damaWinner(cur) && n++ < 500) {
+        const side = cur.turn;
+        const mv = side === 1 ? e.damaChoose(cur, 1, humanLevel) : e.damaChoose(cur, -1, aiLevel);
+        if (!mv) break;
+        cur = e.damaApply(cur, mv);
+      }
+      const r = e.damaWinner(cur);
+      if (r === 'w') hw++; else if (r === 'draw') dr++;
+    }
+    return [hw, dr, N];
+  }
+  const mr = match(1, 2, 20), mb = match(2, 2, 8);
+  console.log('dama: random human vs 1-ply AI', mr, ' 1-ply human vs 1-ply AI', mb);
+  ok("dama search AI beats random human", mr[0] <= 20 * 0.15, mr);
+})();
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
