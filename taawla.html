@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الطاولة — لعب</title>
+<meta name="description" content="ألعاب قديمة، مشروحة بالعربي، وتُلعب في الصفحة">
+<meta property="og:title" content="الطاولة — لعب">
+<meta property="og:description" content="ألعاب قديمة، مشروحة بالعربي، وتُلعب في الصفحة">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/brand/header-dark-1500.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FAF6EC">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/brand/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">لعب<span>.</span></a>
+  <nav class="top-nav"><a href="taawla.html">الطاولة</a><a href="fifteen.html">الخمسة عشر</a><a href="https://msalah3003-blip.github.io/">كل المواقع</a></nav>
+</div></header>
+<main class="wrap">
+<h1>الطاولة</h1>
+<p class="lead">لعبة قديمة على ⁨24⁩ نقطة، يحرّكها نردان: حظّ ومهارة في لعبة واحدة. هنا تلعبها كاملة على الصفحة، بلا تسجيل.</p>
+<div class="panel" data-game="taawla">
+  <div class="board" data-board data-flip="0"></div>
+  <div class="row mt">
+    <button class="btn primary" data-roll type="button">ارمِ النرد</button>
+    <button class="btn" data-new type="button">لعبة جديدة</button>
+    <button class="btn small" data-flip type="button">اتجاه اللوحة: من اليمين</button>
+  </div>
+  <div class="dice" data-dice></div>
+  <div class="moves" data-moves></div>
+  <p class="status" data-status></p>
+  <p class="off" data-off></p>
+</div>
+<h2>مثال محسوب: ضربة بلوت وعودة من البار</h2>
+<div class="panel" data-example data-kind="taawla" data-frames="[{&quot;pos&quot;: [0, 0, -1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], &quot;bar&quot;: {&quot;w&quot;: 0, &quot;b&quot;: 0}, &quot;text&quot;: &quot;قطعتان بيضاوان على النقطة 5، وقطعة سوداء وحيدة على النقطة 3. القطعة السوداء بلوت مكشوف.&quot;}, {&quot;pos&quot;: [0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], &quot;bar&quot;: {&quot;w&quot;: 0, &quot;b&quot;: 1}, &quot;text&quot;: &quot;الأبيض يرمي 2 وينزل من 5 إلى 3: ضرب البلوت. القطعة السوداء صارت على البار، ولا يحق لصاحبها تحريك أي قطعة أخرى قبل إعادتها.&quot;}, {&quot;pos&quot;: [0, 0, 1, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], &quot;bar&quot;: {&quot;w&quot;: 0, &quot;b&quot;: 0}, &quot;text&quot;: &quot;الأسود يرمي 4 فيعيد قطعته من البار إلى النقطة 4 في بيت الأبيض. عادت اللعبة إلى مجراها، لكن الأسود خسر دوراً كاملاً في الضربة.&quot;}, {&quot;pos&quot;: [0, 0, 1, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], &quot;bar&quot;: {&quot;w&quot;: 0, &quot;b&quot;: 0}, &quot;text&quot;: &quot;الخلاصة: النقطة التي فيها قطعة واحدة تكون مكشوفة، والنقطتان تصنعان حصناً. الضربة لا تُلغي قطعة، بل تُخسر الخصم دوراً.&quot;}]">
+  <div data-frame></div>
+  <p class="example-text" data-example-text></p>
+  <div class="example-actions">
+    <button class="btn small" data-prev type="button">السابق</button>
+    <button class="btn small primary" data-next type="button">التالي</button>
+  </div>
+</div>
+<h2>اللوحة والقطع</h2><p>اللوحة أربعة أرباع، كل ربع ست نقاط، يفصلها خط وسط. لكل لاعب ⁨15⁩ قطعة تتحرك في اتجاه معاكس لاتجاه الخصم.</p><p>القطعة تنتقل من نقطة إلى نقطة بعدد النقاط التي يظهرها النرد، والنقاط مرقّمة من ⁨1⁩ إلى ⁨24⁩ من جهة كل لاعب.</p><h2>النرد والحركة</h2><p>ترمي نردين، والرقمان يُلعبان منفصلين على قطعتين، أو متتابعين على قطعة واحدة. إذا جاء الرقمان متساويين (دوبل) تُلعب أربع مرات بنفس الرقم.</p><p>إذا أمكن لعب رقم واحد فقط، يجب لعب أكبر عدد ممكن من الأرقام: القاعدة أن تُستخدم الأرقام كلها إن كان لذلك سبيل.</p><h2>النقاط المصنوعة والبلوت</h2><p>قطعتان على نقطة واحدة تصنعانها، ولا يدخلها الخصم. القطعة الوحيدة على نقطة تُسمّى بلوت، وإذا هبطت عليها قطعة خصم تُضرب وتُوضع على الخط الأوسط (البار).</p><h2>العودة من البار</h2><p>من لديه قطعة على البار لا يحرّك غيرها حتى تُعاد. تعود القطعة إلى بيت الخصم بحسب رقم النرد، وإن كانت النقاط كلها مصنوعة فلا حركة.</p><h2>الخروج والفوز</h2><p>عندما تصير القطع الخمس عشرة كلها في بيت اللاعب، يبدأ الخروج: كل رقم يخرج قطعة من النقطة المقابلة له، والرقم الأكبر من اللازم يخرج قطعة من أبعد نقطة إن لم يكن أمامها شيء.</p><p>من يخرج قطعه أولاً يفوز. وتُحسب النقاط في اللعب المسجّل: فوز مفرد، أو مضاعف إن لم يخرج الخصم قطعة، أو ثلاثي إن بقيت له قطعة في بيت الفائز. اللعبة على هذه الصفحة لعبة واحدة، والفائز فيها واحد.</p><h2>كيف تلعب هنا</h2><p>اضغط نقطة عندك ثم اضغط النقطة التي تريدها، أو استخدم أزرار النقلات المكتوبة تحت اللوحة، وهي أسهل على الهاتف.</p><p>الخصم حاسوب يلعب نقلة معقولة وليست قوية: يختار النقلة التي تُنقص مسافته أكثر. لا تدّعي الصفحة أنه لاعب ماهر.</p><p>زر اتجاه اللوحة يقلب ترتيب النقاط على الشاشة فقط، ولا يغيّر اللعبة: الأرقام تبقى كما هي والقواعد لا تتغيّر.</p>
+<p class="source">المصدر: <a href="https://kids.britannica.com/scholars/article/backgammon/11654" rel="noopener">⁨Encyclop⁩æ⁨dia Britannica, backgammon⁩ (⁨Scholars⁩)</a> — قُرئ كاملاً في ⁨7⁩ ديسمبر ⁨2026⁩. القواعد أعلاه صياغة عربية لهذا المصدر. النقاط المضاعفة والثلاثية مذكورة في المصدر، ولا تُحسب في اللعبة على هذه الصفحة.</p>
+</main>
+<footer><div class="wrap">لعب — موقع من شبكة عالم واحد. لا يجمع الموقع أي بيانات: لا ملفات تعريف، ولا تتبّع، ولا إحصاءات.</div></footer>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

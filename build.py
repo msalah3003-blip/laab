@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""بناء صفحات موقع لعب من ملفات المحتوى.
+
+القاعدة: المحتوى في content/*.json، والبناء هنا، وعزل النصوص اللاتينية والأرقام
+داخل العربية يُطبَّق في وقت البناء (U+2068 / U+2069) لا في المتصفح.
+المخرجات في dist/ فقط؛ لا شيء يُكتب في المصدر.
+"""
+import html
+import json
+import os
+import re
+import shutil
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DIST = os.path.join(ROOT, "dist")
+LRI, PDI = "\u2068", "\u2069"
+
+# الأرقام والكلمات اللاتينية تُعزل حتى لا يقلبها اتجاه النص العربي
+ISO_RE = re.compile(r"([A-Za-z][A-Za-z0-9 .,:/\-']*[A-Za-z0-9]|[0-9]+(?:[.,:][0-9]+)*)")
+
+
+def iso(text):
+    """يعزل المقاطع اللاتينية والأرقام داخل نص عربي."""
+    return ISO_RE.sub(lambda m: LRI + m.group(0) + PDI, text)
+
+
+def esc(text):
+    return html.escape(iso(text), quote=False)
+
+
+def load(name):
+    with open(os.path.join(ROOT, "content", name + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def shell(site, title, body, page):
+    nav = "".join(
+        '<a href="%s">%s</a>' % (c["slug"] + ".html", esc(c["title"]))
+        for c in site["cards"] if c["live"]
+    )
+    return """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%s</title>
+<meta name="description" content="%s">
+<meta property="og:title" content="%s">
+<meta property="og:description" content="%s">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/brand/header-dark-1500.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FAF6EC">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/brand/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">%s<span>.</span></a>
+  <nav class="top-nav">%s<a href="https://msalah3003-blip.github.io/">كل المواقع</a></nav>
+</div></header>
+<main class="wrap">
+%s
+</main>
+<footer><div class="wrap">%s</div></footer>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
+""" % (esc(title), esc(site["tagline"]), esc(title), esc(site["tagline"]),
+       esc(site["name"]), nav, body, esc(site["footer"]))
+
+
+def index_page(site):
+    cards = []
+    for c in site["cards"]:
+        tag = '<span class="tag">جاهزة للعب</span>' if c["live"] else '<span class="tag">قريباً</span>'
+        inner = "<h2>%s%s</h2><p>%s</p>" % (esc(c["title"]), tag, esc(c["desc"]))
+        if c["live"]:
+            cards.append('<a class="card" href="%s.html">%s</a>' % (c["slug"], inner))
+        else:
+            cards.append('<div class="card soon">%s</div>' % inner)
+    body = """<h1>%s</h1>
+<p class="lead">%s</p>
+%s
+<p>اللعبتان الجاهزتان الآن هما الطاولة والخمسة عشر. الباقي يُبنى واحداً واحداً، ولا يُنشر منه شيء قبل أن يُلعب فعلاً.</p>""" % (
+        esc(site["name"]), esc(site["intro"]), '<div class="cards">%s</div>' % "".join(cards))
+    return shell(site, "%s — %s" % (site["name"], site["tagline"]), body, "index")
+
+
+def game_page(site, data, slug):
+    secs = "".join(
+        "<h2>%s</h2>%s" % (esc(s["h"]), "".join("<p>%s</p>" % esc(p) for p in s["paras"]))
+        for s in data["sections"]
+    )
+    if slug == "taawla":
+        game = """<div class="panel" data-game="taawla">
+  <div class="board" data-board data-flip="0"></div>
+  <div class="row mt">
+    <button class="btn primary" data-roll type="button">ارمِ النرد</button>
+    <button class="btn" data-new type="button">لعبة جديدة</button>
+    <button class="btn small" data-flip type="button">اتجاه اللوحة: من اليمين</button>
+  </div>
+  <div class="dice" data-dice></div>
+  <div class="moves" data-moves></div>
+  <p class="status" data-status></p>
+  <p class="off" data-off></p>
+</div>"""
+    else:
+        game = """<div class="panel" data-game="fifteen">
+  <div class="grid15" data-grid></div>
+  <div class="row mt">
+    <button class="btn primary" data-new type="button">اخلط المربعات</button>
+  </div>
+  <p class="status" data-status></p>
+  <p class="off" data-moves></p>
+</div>"""
+    frames = json.dumps(data["example"]["frames"], ensure_ascii=False)
+    frames_attr = html.escape(frames, quote=True)
+    example = """<h2>%s</h2>
+<div class="panel" data-example data-kind="%s" data-frames="%s">
+  <div data-frame></div>
+  <p class="example-text" data-example-text></p>
+  <div class="example-actions">
+    <button class="btn small" data-prev type="button">السابق</button>
+    <button class="btn small primary" data-next type="button">التالي</button>
+  </div>
+</div>""" % (esc(data["example"]["title"]), data["example"]["kind"], frames_attr)
+    src = data["source"]
+    source = """<p class="source">المصدر: <a href="%s" rel="noopener">%s</a> — %s. %s</p>""" % (
+        html.escape(src["url"]), esc(src["title"]), esc(src["read"]), esc(src["note"]))
+    body = '<h1>%s</h1>\n<p class="lead">%s</p>\n%s\n%s\n%s\n%s' % (
+        esc(data["title"]), esc(data["lead"]), game, example, secs, source)
+    return shell(site, "%s — %s" % (data["title"], site["name"]), body, slug)
+
+
+def main():
+    site = load("site")
+    os.makedirs(DIST, exist_ok=True)
+    pages = {"index.html": index_page(site)}
+    for slug in ("taawla", "fifteen"):
+        pages[slug + ".html"] = game_page(site, load(slug), slug)
+    for name, content in pages.items():
+        with open(os.path.join(DIST, name), "w", encoding="utf-8") as f:
+            f.write(content)
+        print("built", name, len(content), "bytes")
+    for name in ("style.css",):
+        shutil.copy(os.path.join(ROOT, name), os.path.join(DIST, name))
+        print("copied", name)
+    src_assets = os.path.join(ROOT, "assets")
+    if os.path.isdir(src_assets):
+        shutil.copytree(src_assets, os.path.join(DIST, "assets"), dirs_exist_ok=True)
+        print("copied assets/")
+    os.makedirs(os.path.join(DIST, "js"), exist_ok=True)
+    for name in ("engine.js", "ui.js"):
+        shutil.copy(os.path.join(ROOT, "js", name), os.path.join(DIST, "js", name))
+        print("copied js/" + name)
+
+
+if __name__ == "__main__":
+    main()
