@@ -128,3 +128,12 @@ button.kpit:disabled{opacity:.45;cursor:default}
 .dc.last{outline:2px solid #F3C969;outline-offset:-2px}
 .dama.ex{margin:0;padding:2px}
 .dama.ex .dpc{width:70%;height:70%}
+/* ترتيب العرض في صفحة الضامة: اللوحة قبل قائمة النقلات، والترتيب المنطقي (DOM) يبقى كما هو */
+.panel[data-game="dama"]{display:flex;flex-direction:column}
+.panel[data-game="dama"] > .row{order:0}
+.panel[data-game="dama"] > [data-status]{order:1}
+.panel[data-game="dama"] > [data-board]{order:2}
+.panel[data-game="dama"] > [data-log]{order:3;margin:8px 0 0}
+.panel[data-game="dama"] > [data-moves]{order:4}
+.panel[data-game="dama"] > [data-score]{order:5;margin:8px 0 0}
+.panel[data-game="dama"] > .off:last-child{order:6}
