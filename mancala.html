@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مانكالا — لعب</title>
+<meta name="description" content="ألعاب قديمة، مشروحة بالعربي، وتُلعب في الصفحة">
+<meta property="og:title" content="مانكالا — لعب">
+<meta property="og:description" content="ألعاب قديمة، مشروحة بالعربي، وتُلعب في الصفحة">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/brand/header-dark-1500.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FAF6EC">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/brand/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
+<link rel="stylesheet" href="style.css?v=48020570">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">لعب<span>.</span></a>
+  <nav class="top-nav"><a href="taawla.html">الطاولة</a><a href="fifteen.html">الخمسة عشر</a><a href="mancala.html">مانكالا</a><a href="nim.html">نيم</a><a href="https://msalah3003-blip.github.io/">كل المواقع</a></nav>
+</div></header>
+<main class="wrap">
+<h1>مانكالا</h1>
+<p class="lead">لعبة بذر: ترفع البذور من حفرة وتوزعها واحدة واحدة على ما بعدها، وتحاول أن تجمع في مخزنك أكثر مما يجمع خصمك. ما تلعبه هنا نسخة كالاه الحديثة، وهي واحدة من مئات صيغ مانكالا.</p>
+<div class="panel" data-game="kalah">
+  <div class="row">
+    <button class="btn" data-new type="button">لعبة جديدة</button>
+    <button class="btn" data-level type="button">الخصم: مبتدئ</button>
+    <button class="btn small" data-flip type="button">اتجاه اللوحة: عكس الساعة</button>
+  </div>
+  <p class="status" data-status role="status"></p>
+  <p class="off" data-log></p>
+  <div class="kalah" data-board dir="ltr"></div>
+</div>
+<h2>مثال محسوب: دور إضافي ثم أسر</h2>
+<div class="panel" data-example data-kind="kalah" data-frames="[{&quot;pits&quot;: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], &quot;text&quot;: &quot;البداية: أربع بذور في كل حفرة.&quot;}, {&quot;pits&quot;: [4, 4, 0, 5, 5, 5, 1, 4, 4, 4, 4, 4, 4, 0], &quot;text&quot;: &quot;رفعنا الحفرة 3: أربع بذور، فوقعت في 4 و5 و6 ثم في المخزن. آخر بذرة في المخزن، فلنا دور إضافي.&quot;}, {&quot;pits&quot;: [1, 0, 3, 3, 3, 3, 0, 4, 4, 4, 4, 5, 4, 0], &quot;text&quot;: &quot;وضع آخر: حفرتك الأولى فيها بذرة واحدة، والثانية فارغة، والمقابلة للثانية عند الخصم فيها 5 بذور.&quot;}, {&quot;pits&quot;: [0, 0, 3, 3, 3, 3, 6, 4, 4, 4, 4, 0, 4, 0], &quot;text&quot;: &quot;رفعنا الحفرة 1: سقطت بذرتها في الحفرة الفارغة. أخذنا بذرتنا مع البذور الخمس المقابلة: ست بذور في المخزن.&quot;}]">
+  <div data-frame></div>
+  <p class="example-text" data-example-text></p>
+  <div class="example-actions">
+    <button class="btn small" data-prev type="button">السابق</button>
+    <button class="btn small primary" data-next type="button">التالي</button>
+  </div>
+</div>
+<h2>اللوحة</h2><p>لكل لاعب ست حفر على جانبه ومخزن واحد. في البداية أربع بذور في كل حفرة. حفرك أنت في الصف السفلي ومخزنك أسفل اللوحة، وخصمك في الصف العلوي ومخزنه فوقها.</p><p>الهدف جمع بذور في مخزنك أكثر من الخصم. أنت تبدأ.</p><h2>القواعد</h2><p>في دورك ترفع كل بذور إحدى حفرك وتوزعها بذرة بذرة في الحفر التالية بعكس اتجاه عقارب الساعة. تضع بذرة في مخزنك إن مررت به، ولا تضع في مخزن الخصم.</p><p>إن سقطت آخر بذرة في مخزنك فلك دور إضافي، ويمكن أن تتسلسل الأدوار الإضافية بلا حد.</p><p>إن سقطت آخر بذرة في حفرة فارغة من حفرك، وكانت الحفرة المقابلة لها عند الخصم فيها بذور، أخذتَ بذرتك وبذور الحفرة المقابلة إلى مخزنك. إن كانت المقابلة فارغة فلا أسر.</p><p>تنتهي اللعبة حين يخلو صف أحد اللاعبين من البذور. عندها يضع الآخر كل ما بقي في صفه في مخزنه، ومن عنده بذور أكثر في مخزنه يفوز. التعادل ممكن.</p><h2>ما معنى «مانكالا»</h2><p>مانكالا اسم لعائلة كبيرة من ألعاب البذر. المصدر الذي قرأناه يقول إن مئات الصيغ معروفة، وإن اللوحة قد تكون بصفين أو ثلاثة أو أربعة، وفي كل صف من أربع حفر إلى خمسين. وما يجمعها أنك ترفع القطع من حفرة وتبذرها واحدة واحدة، وأن الهدف عادة جمع أكبر عدد منها، مع اختلاف قواعد الأسر.</p><p>لذلك لا نقول إن ما تلعبه هو «المانكالا القديمة». هو صيغة كالاه، وهي أحدث الصيغ. كل قاعدة مكتوبة أعلاه هي قاعدة كالاه المنشورة، وليست قاعدة لعبة قديمة بعينها.</p><h2>من أين جاءت</h2><p>اقترح باحثون ألواحاً حجرية فيها صفوف من الحفر في مواقع من العصر الحجري الحديث في الأردن وإيران، وحجارة منقوشة من العصر البرونزي، لكن لا دليل مكتوباً على أنها كانت للعب. أقدم إشارة مؤكدة إلى اللعبة نص من القرن العاشر الميلادي.</p><p>يتفق الباحثون على أن اللعبة نشأت في الشرق الأدنى، وانتقلت من هناك مع التجار والمهاجرين، ومنها مع التوسع العربي، إلى غرب أفريقيا وإلى إندونيسيا. وأصل اسمها كلمة «نقل» العربية، أي حرّك.</p><p>النسخة التجارية الأمريكية باسم كالاه ظهرت في منتصف القرن العشرين. المصدران يختلفان في العقد، فعند متحف بن هو الأربعينيات وعند ويكيبيديا الخمسينيات، ولذلك لا نذكر سنة.</p><h2>الخصم</h2><p>لك خصمان للاختيار. المبتدئ يختار نقلة تربحه أكثر في هذا الدور فقط. المتمرّس يفكر ثماني نقلات في المستقبل. المصدر يذكر أن من يبدأ في كالاه بأربع بذور يفوز دائماً إن لعب بلا خطأ، وأنت تبدأ، لكن هذا لا يعني أن الفوز سهل على المتمرّس.</p>
+<p class="source">المصدر: <a href="https://en.wikipedia.org/wiki/Kalah" rel="noopener">⁨Wikipedia, Kalah⁩</a> — قُرئ كاملاً في ⁨7⁩ ديسمبر ⁨2026⁩. قواعد كالاه الستة، ونهاية اللعبة، والفوز لمن يبدأ، من هذا المصدر.</p><p class="source">المصدر: <a href="https://www.penn.museum/sites/expedition/sowing-the-seeds-of-competitive-play/" rel="noopener">⁨Penn Museum Expedition, Sowing the Seeds of Competitive Play⁩</a> — قُرئ كاملاً في ⁨7⁩ ديسمبر ⁨2026⁩. معنى مانكالا وتنوع صيغها وتاريخها واسمها من هذا المصدر. الخصمان المبتدئ والمتمرّس اختيار من هذا الموقع.</p>
+</main>
+<footer><div class="wrap">لعب — موقع من شبكة عالم واحد. لا يجمع الموقع أي بيانات: لا ملفات تعريف، ولا تتبّع، ولا إحصاءات.</div></footer>
+<script src="js/engine.js?v=48020570"></script>
+<script src="js/ui.js?v=48020570"></script>
+</body>
+</html>
