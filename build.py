@@ -17,12 +17,17 @@ DIST = os.path.join(ROOT, "dist")
 LRI, PDI = "\u2068", "\u2069"
 
 # الأرقام والكلمات اللاتينية تُعزل حتى لا يقلبها اتجاه النص العربي
-ISO_RE = re.compile(r"([A-Za-z][A-Za-z0-9 .,:/\-']*[A-Za-z0-9]|[0-9]+(?:[.,:][0-9]+)*)")
+LATIN = "A-Za-z\u00C0-\u024F\u1E00-\u1EFF"
+ISO_RE = re.compile(r"([%s][%s0-9 .,:/&\-']*(?: ?\([%s0-9 .,:/&'\-]*\))?|[0-9]+(?:[.,:][0-9]+)*)" % (LATIN, LATIN, LATIN))
 
 
 def iso(text):
     """يعزل المقاطع اللاتينية والأرقام داخل نص عربي."""
-    return ISO_RE.sub(lambda m: LRI + m.group(0) + PDI, text)
+    def wrap(m):
+        run = m.group(0)
+        core = run.rstrip(" ")
+        return LRI + core + PDI + run[len(core):]
+    return ISO_RE.sub(wrap, text)
 
 
 def esc(text):
