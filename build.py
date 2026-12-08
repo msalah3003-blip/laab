@@ -75,7 +75,13 @@ def shell(site, title, body, page):
 <main class="wrap">
 %s
 </main>
-<footer><div class="wrap">%s</div></footer>
+<footer><div class="wrap">%s<p class="legal"><a href="about.html">من نحن</a> · <a href="privacy.html">الخصوصية</a> · <a href="disclaimer.html">تنبيه الاستخدام</a></p></div></footer>
+<div class="ow-network">
+  <div class="ow-name">عالم واحد</div>
+  <div class="ow-en">ONE WORLD</div>
+  <div class="ow-links"><a href="https://msalah3003-blip.github.io/">كل المواقع</a> · <a href="https://msalah3003-blip.github.io/about/">من نحن</a> · <a href="https://msalah3003-blip.github.io/#channels">القنوات</a> · <a href="https://msalah3003-blip.github.io/#blogs">المدونات</a></div>
+  <div class="ow-note">مواقع وقنوات تشرح العلوم والتاريخ والقصص واللغة والتقنية ببساطة، وكل رقم فيه مصدره.</div>
+</div>
 <script src="js/engine.js?v=%s"></script>
 <script src="js/ui.js?v=%s"></script>
 </body>
@@ -133,7 +139,7 @@ def game_page(site, data, slug):
   <div class="moves" data-moves></div>
   <div class="dama" data-board dir="ltr"></div>
   <p class="off" data-score></p>
-  <p class="off">لوحة المفاتيح: Tab للتنقل بين النقلات وEnter للاختيار، والأسهم للتنقل بينها. الخانات للعرض فقط، والنقل بالأزرار فوقها.</p>
+  <p class="off">لوحة المفاتيح: Tab للتنقل بين النقلات وEnter للاختيار، والأسهم للتنقل بينها. الخانات للعرض فقط، والنقل بالأزرار لا بالخانات.</p>
 </div>"""
     elif slug == "senet":
         game = """<div class="panel" data-game="senet">
@@ -150,7 +156,7 @@ def game_page(site, data, slug):
   <p class="off" data-log></p>
   <div class="senet" data-board dir="ltr"></div>
   <p class="off" data-score></p>
-  <p class="off">لوحة المفاتيح: Tab للتنقل بين الأزرار وEnter للاختيار، والأسهم للتنقل بين النقلات. الخانات نفسها للعرض فقط، والنقل بالأزرار فوقها.</p>
+  <p class="off">لوحة المفاتيح: Tab للتنقل بين الأزرار وEnter للاختيار، والأسهم للتنقل بين النقلات. الخانات نفسها للعرض فقط، والنقل بالأزرار لا بالخانات.</p>
 </div>"""
     elif slug == "nim":
         game = """<div class="panel" data-game="nim">
@@ -204,6 +210,24 @@ def game_page(site, data, slug):
     return shell(site, "%s — %s" % (data["title"], site["name"]), body, slug)
 
 
+def legal_page(site, key, data):
+    secs = "".join(
+        "<h2>%s</h2>%s" % (esc(x["h"]), "".join("<p>%s</p>" % esc(p) for p in x["paras"]))
+        for x in data["sections"]
+    )
+    body = '<h1>%s</h1>\n<p class="lead">%s</p>\n%s' % (esc(data["title"]), esc(data["lead"]), secs)
+    return shell(site, "%s — %s" % (data["title"], site["name"]), body, key)
+
+
+def sitemap(site, extra, today):
+    urls = ["index.html"] + [c["slug"] + ".html" for c in site["cards"] if c["live"]] + extra
+    items = "".join(
+        "<url><loc>https://msalah3003-blip.github.io/laab/%s</loc><lastmod>%s</lastmod></url>" % (u, today)
+        for u in urls
+    )
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>\n' % items
+
+
 def main():
     site = load("site")
     os.makedirs(DIST, exist_ok=True)
@@ -212,6 +236,9 @@ def main():
         if c["live"]:
             content = {"mancala": "mancala"}.get(c["slug"], c["slug"])
             pages[c["slug"] + ".html"] = game_page(site, load(content), c["slug"])
+    legal = load("legal")
+    for key in ("about", "privacy", "disclaimer"):
+        pages[key + ".html"] = legal_page(site, key, legal[key])
     for name, content in pages.items():
         with open(os.path.join(DIST, name), "w", encoding="utf-8") as f:
             f.write(content)
@@ -227,6 +254,10 @@ def main():
     for name in ("engine.js", "ui.js"):
         shutil.copy(os.path.join(ROOT, "js", name), os.path.join(DIST, "js", name))
         print("copied js/" + name)
+    today = __import__("datetime").date.today().isoformat()
+    with open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(sitemap(site, ["about.html", "privacy.html", "disclaimer.html"], today))
+    print("built sitemap.xml")
 
 
 if __name__ == "__main__":

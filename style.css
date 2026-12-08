@@ -137,3 +137,38 @@ button.kpit:disabled{opacity:.45;cursor:default}
 .panel[data-game="dama"] > [data-moves]{order:4}
 .panel[data-game="dama"] > [data-score]{order:5;margin:8px 0 0}
 .panel[data-game="dama"] > .off:last-child{order:6}
+
+/* الروابط القانونية والرابط الشبكي في التذييل */
+.legal{margin:8px 0 0;font-size:13px}
+.legal a{color:var(--muted)}
+.ow-network{max-width:1000px;margin:36px auto 18px;padding:20px 18px 0;border-top:1px solid var(--line);text-align:center;font-size:15px;line-height:1.9}
+.ow-name{font-weight:700;font-size:17px}
+.ow-en{font-size:12px;letter-spacing:.14em;opacity:.65;margin-top:2px}
+.ow-links{margin-top:10px;opacity:.85}
+.ow-note{margin-top:8px;font-size:13px;opacity:.6}
+
+/* ترتيب اللعب: اللوحة قبل الشرح، وترتيب DOM المنطقي يبقى كما هو */
+.panel[data-game="taawla"],.panel[data-game="senet"],.panel[data-game="kalah"],.panel[data-game="nim"]{display:flex;flex-direction:column}
+.panel[data-game="taawla"] > .row{order:0}
+.panel[data-game="taawla"] > [data-dice]{order:1}
+.panel[data-game="taawla"] > [data-board]{order:2}
+.panel[data-game="taawla"] > [data-moves]{order:3}
+.panel[data-game="taawla"] > [data-status]{order:4}
+.panel[data-game="taawla"] > [data-off]{order:5}
+.panel[data-game="senet"] > .row{order:0}
+.panel[data-game="senet"] > [data-sticks]{order:1}
+.panel[data-game="senet"] > [data-board]{order:2}
+.panel[data-game="senet"] > [data-status]{order:3}
+.panel[data-game="senet"] > [data-moves]{order:4}
+.panel[data-game="senet"] > [data-log]{order:5}
+.panel[data-game="senet"] > [data-score]{order:6}
+.panel[data-game="senet"] > .off:last-child{order:7}
+.panel[data-game="kalah"] > .row{order:0}
+.panel[data-game="kalah"] > [data-board]{order:1}
+.panel[data-game="kalah"] > [data-status]{order:2}
+.panel[data-game="kalah"] > [data-log]{order:3}
+.panel[data-game="nim"] > .row{order:0}
+.panel[data-game="nim"] > [data-heaps]{order:1}
+.panel[data-game="nim"] > [data-status]{order:2}
+.panel[data-game="nim"] > [data-log]{order:3}
+.panel[data-game="nim"] > [data-hintbox]{order:4}

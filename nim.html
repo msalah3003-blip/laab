@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نيم — لعب · عالم واحد</title>
-<meta name="description" content="ألعاب قديمة، مشروحة بالعربي، وتُلعب في الصفحة · عالم واحد">
+<title>نيم — لعب</title>
+<meta name="description" content="ألعاب قديمة، مشروحة بالعربي، وتُلعب في الصفحة">
 <meta property="og:title" content="نيم — لعب">
-<meta property="og:description" content="ألعاب قديمة، مشروحة بالعربي، وتُلعب في الصفحة · عالم واحد">
+<meta property="og:description" content="ألعاب قديمة، مشروحة بالعربي، وتُلعب في الصفحة">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/brand/header-dark-1500.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/brand/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
-<link rel="stylesheet" href="style.css?v=2289579e">
+<link rel="stylesheet" href="style.css?v=d980932c">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -48,15 +48,14 @@
 <h2>كيف تُلعب</h2><p>الأكوام هنا ثلاث: فيها ⁨3⁩ و⁨4⁩ و⁨5⁩ حجارة. في دورك تختار كومة واحدة وتأخذ منها حجراً واحداً على الأقل، وقد تأخذها كلها. لا يجوز أن تأخذ من كومتين في الدور نفسه.</p><p>من يأخذ الحجر الأخير يفوز. هذه صيغة اللعب العادي. توجد صيغة معكوسة يخسر فيها من يأخذ الأخير، وهي لا تُلعب هنا.</p><p>على كل حجر رقمٌ مكتوب. المس الحجر الذي رقمه ⁨3⁩ لتأخذ ثلاثة حجارة من تلك الكومة. الحجارة التي ستؤخذ تُضاء قبل أن تضغط.</p><h2>السرّ: مجموع نيم</h2><p>اكتب حجم كل كومة بالنظام الثنائي، ثم اجمع الأعمدة بلا حمل: العمود الذي فيه عدد فردي من الآحاد يعطي ⁨1⁩، والعمود الذي فيه عدد زوجي يعطي ⁨0⁩. الناتج اسمه مجموع نيم، وهو نفسه ما يسمّيه المبرمجون ⁨xor⁩.</p><p>مثال الأكوام ⁨3⁩ و⁨4⁩ و⁨5⁩: هي ⁨011⁩ و⁨100⁩ و⁨101⁩ بالثنائي، ومجموعها بلا حمل ⁨010⁩، أي ⁨2⁩.</p><p>القاعدة الذهبية: إن كان مجموع نيم صفراً حين يأتي دورك فأنت خاسر ما دام خصمك لا يخطئ. وإن لم يكن صفراً فعندك نقلة تعيده إلى صفر. كل نقلة من وضع صفري تكسر الصفر، وكل وضع غير صفري فيه نقلة تعيده.</p><p>كيف تجد النقلة؟ خذ كومة حجمها h بحيث يكون ⁨h xor⁩ المجموع أصغر من h، وانزل بها إلى ذلك الرقم. في مثالنا المجموع ⁨2⁩: الكومة الأولى ⁨3⁩ ⁨xor 2⁩ تعطي ⁨1⁩، وهي أصغر من ⁨3⁩، فتأخذ منها حجرين.</p><h2>لماذا لا يفوز الزائر بالصدفة</h2><p>الخصم هنا يلعب النقلة الرابحة متى وُجدت. يبدأ المجموع في ⁨3⁩ و⁨4⁩ و⁨5⁩ بالرقم ⁨2⁩، فمن يبدأ يملك نقلة رابحة. إن بدأتَ أنت وأخطأت في أي نقلة بعدها صار الخصم هو من يملك الرابحة، ولن يتركها.</p><p>وإن بدأ الخصم فسيأخذ حجرين من الكومة الأولى، فتجد نفسك في وضع صفري. حينها لا تفوز إلا إذا أخطأ هو، وهو لا يخطئ حين تكون عنده نقلة رابحة، وإنما يلعب عشوائياً حين لا تكون.</p><p>زر «اقترح نقلة» يريك النقلة الرابحة وحسابها. استعمله لتتعلم، ثم العب بدونه.</p><h2>من أين جاءت</h2><p>يُقال إن اللعبة نشأت في الصين، فهي تشبه لعبة «جيان شيزي» أي التقاط الحجارة، لكن أصلها غير مؤكد. أقدم إشارة أوروبية إليها من بدايات القرن السادس عشر.</p><p>الاسم وضعه تشارلز بوتون من جامعة هارفارد، وهو من وضع نظريتها الكاملة عام ⁨1901⁩، ولم يُشرح أصل الاسم قط. القاموس الإنجليزي يردّه إلى الفعل الألماني ⁨nimm⁩ بمعنى «خذ».</p><p>في معرض نيويورك العالمي عام ⁨1939⁩ عُرضت آلة اسمها نيماترون تلعب نيم، ولم يغلبها في ستة أشهر إلا عدد قليل.</p>
 <p class="source">المصدر: <a href="https://en.wikipedia.org/wiki/Nim" rel="noopener">⁨Wikipedia, Nim⁩</a> — قُرئ كاملاً في ⁨7⁩ ديسمبر ⁨2026⁩. قواعد اللعب العادي ومجموع نيم والنقلة الرابحة والتاريخ من هذا المصدر. مثال الأكوام ⁨3⁩ و⁨4⁩ و⁨5⁩ مأخوذ من مثاله. سلوك الخصم هنا اختيار من هذا الموقع، وليس من المصدر.</p>
 </main>
-<footer><div class="wrap">لعب — موقع من شبكة عالم واحد. لا يجمع الموقع أي بيانات: لا ملفات تعريف، ولا تتبّع، ولا إحصاءات.</div></footer>
-<script src="js/engine.js?v=2289579e"></script>
-<script src="js/ui.js?v=2289579e"></script>
-
-<div id="ow-network" style="max-width:1000px;margin:36px auto 18px;padding:20px 18px 0;border-top:1px solid rgba(128,128,128,.32);text-align:center;font-size:15px;line-height:1.9;direction:rtl">
-<div style="font-weight:700;font-size:17px">عالم واحد</div>
-<div style="font-size:12px;letter-spacing:.14em;opacity:.65;margin-top:2px">ONE WORLD</div>
-<div style="margin-top:10px;opacity:.85"><a href="https://msalah3003-blip.github.io/">كل المواقع</a> · <a href="https://msalah3003-blip.github.io/about/">من نحن</a> · <a href="https://msalah3003-blip.github.io/#channels">القنوات</a> · <a href="https://msalah3003-blip.github.io/#blogs">المدونات</a></div>
-<div style="margin-top:8px;font-size:13px;opacity:.6">مواقع وقنوات تشرح العلوم والتاريخ والقصص واللغة والتقنية ببساطة، وكل رقم فيه مصدره.</div>
+<footer><div class="wrap">لعب — موقع من شبكة عالم واحد. لا يجمع الموقع أي بيانات: لا ملفات تعريف، ولا تتبّع، ولا إحصاءات.<p class="legal"><a href="about.html">من نحن</a> · <a href="privacy.html">الخصوصية</a> · <a href="disclaimer.html">تنبيه الاستخدام</a></p></div></footer>
+<div class="ow-network">
+  <div class="ow-name">عالم واحد</div>
+  <div class="ow-en">ONE WORLD</div>
+  <div class="ow-links"><a href="https://msalah3003-blip.github.io/">كل المواقع</a> · <a href="https://msalah3003-blip.github.io/about/">من نحن</a> · <a href="https://msalah3003-blip.github.io/#channels">القنوات</a> · <a href="https://msalah3003-blip.github.io/#blogs">المدونات</a></div>
+  <div class="ow-note">مواقع وقنوات تشرح العلوم والتاريخ والقصص واللغة والتقنية ببساطة، وكل رقم فيه مصدره.</div>
 </div>
+<script src="js/engine.js?v=d980932c"></script>
+<script src="js/ui.js?v=d980932c"></script>
 </body>
 </html>
