@@ -48,7 +48,44 @@ def css_version():
     return h.hexdigest()[:8]
 
 
+SITE = "https://msalah3003-blip.github.io/laab/"
+# بصمة i18n.js في مستودع الصفحات؛ تتغير لما يتغير الملف نفسه
+I18N_SRC = "https://msalah3003-blip.github.io/i18n.js?v=7443d7a2"
+# شريط اللغة: نفس العلامة التي يكتبها مولّد الترجمة، عشان البناء يعيد إنتاجها
+LANG_BAR = (
+    '<nav class="ow-lang" aria-label="Language" dir="rtl" style="padding:10px 16px;'
+    'font:14px/1.6 system-ui,sans-serif;text-align:center;background:#eef3f5;color:#1a1a1a;'
+    'border-bottom:1px solid #dbe4e8"><span class="ow-lang-on" aria-current="true" '
+    'style="font-weight:700">العربية</span> · '
+    '<a href="%s?lang=en" hreflang="en" lang="en">English</a></nav>'
+)
+
+
+def lang_layer(page):
+    """طبقة اللغة لصفحة واحدة: canonical دايماً، وhreflang وشريط وسكربت لو فيه نسخة إنجليزية.
+
+    وجود النسخة بيتعرّف من en/<name> في المستودع، فالبناء يعيد إنتاج الطبقة نفسها
+    بدل ما يمسحها أول ما حد يعيد توليد الصفحات.
+    """
+    name = "index.html" if page == "index" else page + ".html"
+    ar = SITE + ("" if name == "index.html" else name)
+    en = SITE + "en/" + ("" if name == "index.html" else name)
+    has_en = os.path.exists(os.path.join(ROOT, "en", name))
+    head = ['<link rel="canonical" href="%s">' % ar]
+    if has_en:
+        head = [
+            '<link rel="alternate" hreflang="ar" href="%s">' % ar,
+            '<link rel="alternate" hreflang="en" href="%s">' % en,
+            '<link rel="alternate" hreflang="x-default" href="%s">' % ar,
+        ] + head
+    return "\n".join(head), (LANG_BAR % en if has_en else ""), (
+        '<script src="%s" defer></script>' % I18N_SRC if has_en else "")
+
+
 def shell(site, title, body, page):
+    head_lang, bar, script = lang_layer(page)
+    bar = (bar + "\n") if bar else ""
+    script = (script + "\n") if script else ""
     nav = "".join(
         '<a href="%s">%s</a>' % (c["slug"] + ".html", esc(c["title"]))
         for c in site["cards"] if c["live"]
@@ -71,9 +108,10 @@ def shell(site, title, body, page):
 <link rel="icon" href="assets/brand/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
 <link rel="stylesheet" href="style.css?v=%s">
+%s
 </head>
 <body>
-<header class="top"><div class="wrap">
+%s<header class="top"><div class="wrap">
   <a class="brand" href="index.html">%s<span>.</span></a>
   <nav class="top-nav">%s<a href="https://msalah3003-blip.github.io/">كل المواقع</a></nav>
 </div></header>
@@ -89,10 +127,11 @@ def shell(site, title, body, page):
 </div>
 <script src="js/engine.js?v=%s"></script>
 <script src="js/ui.js?v=%s"></script>
-</body>
+%s</body>
 </html>
 """ % (esc(title), esc(site["tagline"]), esc(title), esc(site["tagline"]),
-       css_version(), esc(site["name"]), nav, body, esc(site["footer"]), css_version(), css_version())
+       css_version(), head_lang, bar, esc(site["name"]), nav, body, esc(site["footer"]),
+       css_version(), css_version(), script)
 
 
 def index_page(site):
@@ -248,6 +287,22 @@ def main():
         with open(os.path.join(DIST, name), "w", encoding="utf-8") as f:
             f.write(content)
         print("built", name, len(content), "bytes")
+    # حارس: أي صفحة تطلع من غير canonical، أو فيها نسخة إنجليزية في المستودع
+    # من غير شريط/سكربت i18n، البناء يفشل بدل ما ينشر صفحات ناقصة
+    missing = []
+    for name, content in pages.items():
+        if 'rel="canonical"' not in content:
+            missing.append(name + ": canonical")
+        if os.path.exists(os.path.join(ROOT, "en", name)):
+            for token, label in (('class="ow-lang"', "ow-lang bar"),
+                                 ('hreflang="x-default"', "hreflang"),
+                                 ("i18n.js", "i18n.js script")):
+                if token not in content:
+                    missing.append("%s: %s" % (name, label))
+    if missing:
+        raise SystemExit("lang layer missing -> " + "; ".join(missing))
+    mirrors = [n for n in pages if os.path.exists(os.path.join(ROOT, "en", n))]
+    print("lang layer ok:", len(pages), "pages with canonical,", len(mirrors), "with English mirror")
     for name in ("style.css",):
         shutil.copy(os.path.join(ROOT, name), os.path.join(DIST, name))
         print("copied", name)
