@@ -107,7 +107,7 @@ def index_page(site):
     body = """<h1>%s</h1>
 <p class="lead">%s</p>
 %s
-<p>الألعاب الجاهزة الآن: %s. الباقي يُبنى واحداً واحداً، ولا يُنشر منه شيء قبل أن يُلعب فعلاً.</p>""" % (
+<p>كل لعبة على الصفحة دي جاهزة للعب دلوقتي: %s. ما بننشرش لعبة قبل ما تتلعب فعلاً.</p>""" % (
         esc(site["name"]), esc(site["intro"]), '<div class="cards">%s</div>' % "".join(cards),
         esc("، ".join(c["title"] for c in site["cards"] if c["live"])))
     return shell(site, "%s — %s" % (site["name"], site["tagline"]), body, "index")
