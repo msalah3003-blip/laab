@@ -60,6 +60,15 @@ LANG_BAR = (
     '<a href="%s?lang=en" hreflang="en" lang="en">English</a></nav>'
 )
 
+# شريط اللغة لما مفيش نسخة إنجليزية: يقولها صريح بدل ما يسيب الصفحة من غير شريط
+LANG_BAR_NO_EN = (
+    '<nav class="ow-lang" aria-label="Language" dir="rtl" style="padding:10px 16px;'
+    'font:14px/1.6 system-ui,sans-serif;text-align:center;background:#eef3f5;color:#1a1a1a;'
+    'border-bottom:1px solid #dbe4e8"><span class="ow-lang-on" aria-current="true" '
+    'style="font-weight:700">العربية</span> · '
+    '<span style="color:#5a6b70">النسخة الإنجليزية لسه مش موجودة</span></nav>'
+)
+
 
 def lang_layer(page):
     """طبقة اللغة لصفحة واحدة: canonical دايماً، وhreflang وشريط وسكربت لو فيه نسخة إنجليزية.
@@ -78,7 +87,12 @@ def lang_layer(page):
             '<link rel="alternate" hreflang="en" href="%s">' % en,
             '<link rel="alternate" hreflang="x-default" href="%s">' % ar,
         ] + head
-    return "\n".join(head), (LANG_BAR % en if has_en else ""), (
+    if not has_en:
+        head = [
+            '<link rel="alternate" hreflang="ar" href="%s">' % ar,
+            '<link rel="alternate" hreflang="x-default" href="%s">' % ar,
+        ] + head
+    return "\n".join(head), (LANG_BAR % en if has_en else LANG_BAR_NO_EN), (
         '<script src="%s" defer></script>' % I18N_SRC if has_en else "")
 
 
