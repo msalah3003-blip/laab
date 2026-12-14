@@ -11,3 +11,7 @@
 - `test/engine.test.js` اختبارات المنطق: `node test/engine.test.js`.
 
 البناء: `python3 build.py` ثم انشر محتوى `dist/` في جذر الفرع.
+
+---
+
+**الموقع:** https://msalah3003-blip.github.io/laab/
