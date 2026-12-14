@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Senet - the ancient Egyptian board game, played by rebuilt rules - Laab</title>
-<meta name="description" content="Senet, played in the browser: the board, the throwing sticks, the five decorated houses, and an honest note that the rules are Kendall's rebuilt ones, not the pharaohs'.">
+<meta name="description" content="Senet is 30 houses in three rows of ten, five pawns each and four throwing sticks. It is attested from about 2620 BCE, and its rules are a modern reconstruction.">
 <meta property="og:title" content="Senet - the ancient Egyptian board game, played by rebuilt rules - Laab">
-<meta property="og:description" content="Senet, played in the browser: the board, the throwing sticks, the five decorated houses, and an honest note that the rules are Kendall's rebuilt ones, not the pharaohs'.">
+<meta property="og:description" content="Senet is 30 houses in three rows of ten, five pawns each and four throwing sticks. It is attested from about 2620 BCE, and its rules are a modern reconstruction.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://msalah3003-blip.github.io/oneworld-explained/brand/8-og-1200x630-032cd484.png">
@@ -29,36 +29,59 @@
   <a class="brand" href="../index.html">Laab<span>.</span></a>
   <nav class="top-nav"><a href="../taawla.html">Backgammon</a><a href="../fifteen.html">Fifteen</a><a href="../mancala.html">Mancala</a><a href="../damma.html">Checkers</a><a href="../nim.html">Nim</a><a href="senet.html">Senet</a><a href="https://msalah3003-blip.github.io/">All sites</a></nav>
 </div></header>
-<main class="wrap">
+<main>
 <h1>Senet</h1>
-<p class="lead">An ancient Egyptian game: thirty squares, five pieces and throwing sticks. What you play here is Kendall's rebuilt rules, not rules preserved from the pharaohs: the most we can say is that the originals have not reached us.</p>
-<div class="panel" data-game="senet">
-  <div class="row">
-    <button class="btn primary" data-roll type="button">Throw the sticks</button>
-    <button class="btn" data-new type="button">New game</button>
-    <button class="btn" data-level type="button">Opponent: beginner</button>
-    <button class="btn small" data-flip type="button">Board direction: from the left</button>
-  </div>
-  <div class="sticks" data-sticks></div>
-  <p class="off">The light circle is your piece, the dark one the opponent's. The golden houses are the decorated squares: 15 and 26 to 30.</p>
-  <div class="moves" data-moves></div>
-  <p class="status" data-status role="status"></p>
-  <p class="off" data-log></p>
-  <div class="senet" data-board dir="ltr"></div>
-  <p class="off" data-score></p>
-  <p class="off">Keyboard: Tab to move between buttons and Enter to choose, the arrow keys to move between plays. The squares themselves are display only; you play with the buttons, not the squares.</p>
-</div>
-<h2>A worked example: the House of Rebirth, then the House of Water</h2>
-<div class="panel" data-example data-kind="senet" data-frames="[{&quot;w&quot;: [24, 0, 0, 0, 0], &quot;b&quot;: [8, 9, 0, 0, 0], &quot;text&quot;: &quot;قطعتك في البيت 24، وللخصم قطعتان في 8 و9. لو رميت وجهين أبيضين تصل إلى 26 بالضبط، وهو البيت الذي لا بد أن تنزل عليه كل قطعة.&quot;}, {&quot;w&quot;: [26, 0, 0, 0, 0], &quot;b&quot;: [8, 9, 0, 0, 0], &quot;text&quot;: &quot;على بيت السعادة: لا تُخرج قبل أن تمرّ به، ولا يمكن تجاوزه. الرمية التالية واحد فقط مسموحة، تنزل بها على 27.&quot;}, {&quot;w&quot;: [15, 0, 0, 0, 0], &quot;b&quot;: [8, 9, 0, 0, 0], &quot;text&quot;: &quot;بيت الماء 27 لا يُقام عليه: القطعة تُنقل إلى 15، أو إلى أول بيت فارغ قبله إن كان 15 مشغولاً.&quot;}]">
-  <div data-frame></div>
-  <p class="example-text" data-example-text></p>
-  <div class="example-actions">
-    <button class="btn small" data-prev type="button">Previous</button>
-    <button class="btn small primary" data-next type="button">Next</button>
-  </div>
-</div>
-<h2>The board</h2><p>The board is thirty squares in three rows of ten, and the path winds: the first row left to right, the second back, the third to the right again. The last five squares are the most decorated on the boards that survive.</p><p>Each player has five pieces. The source notes that pieces took the form of dogs in the New Kingdom, that Kendall's first version in 1979 used seven pieces, and that the number can be raised to ten to lengthen the game. We play with five here, as in the rules published now.</p><p>The pieces start off the board and enter on the first square.</p><h2>How to play</h2><p>Throw four sticks, each white on one face and black on the other. The number of white faces is the number of squares one piece advances this turn. If all four come up black, it advances five. The probabilities are worked out in the example below.</p><p>Choose one of your pieces and advance it. If it lands on a square holding one of your own pieces, the piece that landed goes back to the first empty square behind it: the one already there stays, and the one that landed bounces back.</p><p>If it lands on a square holding an opponent's piece, you may capture: you put your piece on the square and send the opponent's piece back to the first empty square behind it. Capture is optional, so you are not forced to take that move if you have another.</p><p>If a player lines up three or more pieces on consecutive squares, the other cannot pass pieces through the front of that block.</p><p>Whoever gets all five pieces off the board first wins. A player with no legal move for the throw passes the turn.</p><h2>The decorated squares</h2><p>Square 15, the 'ankh': an ordinary square, but linked to square 27.</p><p>Square 26, the 'House of Rebirth': you never pass it. Every piece must land on it once before it can leave the board.</p><p>Square 27, the 'House of Water': every piece that lands on it is moved at once to square 15, or to the first empty square before it.</p><p>Square 28, the 'House of Three Truths': a piece that lands on it does not move to another square, and nothing can be captured there. It leaves on the first turn you throw exactly three white faces.</p><p>Square 29, the 'House of Re-Atum': likewise it does not move and nothing can be captured there. It leaves on the first turn you throw exactly two white faces.</p><p>Square 30, the 'House of Horus': a piece there can be captured. It leaves on the first turn you throw exactly one white face, or if the first row of the board, squares 1 to 10, is empty of pieces.</p><h2>Rules rebuilt, not preserved</h2><p>The source says plainly that the game fell out of use in the Roman period and that its original rules are unknown. What we have today is three proposals: Jacquiers' rules in the 1930s, then Bell's and Kendall's in the second half of the twentieth century, which the sellers of modern senet sets adopted. The source adds that these rules rest on fragments of text spanning a thousand years, and that play changed over that time, so they are unlikely to describe ancient Egyptian play exactly.</p><p>We play by Kendall's rules here. Bell's rules differ in five points: ten pieces each, all placed on the board at the start; a four-sided die instead of sticks; capture is compulsory and a captured piece is held and kept from scoring; pieces on decorated squares cannot be captured; and the winner is whoever scores more pieces, not whoever gets them off first.</p><p>So we say it plainly: what you are playing is a modern version of an old game, and its rules are what is agreed today, not what was found in a papyrus.</p><h2>What we chose</h2><p>The source is silent on some cases, and these are our choices, written down so you know them before you play:</p><p>A player with no legal move passes the turn, and the turn does not stay with them.</p><p>Square 26 is never passed, so a throw that would take a piece past it from square 26 is void, as if there were no move.</p><p>A block of three pieces stops pieces passing in front of it, and also stops any landing on a square inside it.</p><p>A piece that bounces back with no empty square behind it leaves the board to the starting point and enters again.</p><p>'The first row is empty' means empty of both players' pieces, not of the pieces of the holder of square 30 alone.</p><p>There are no extra turns in the game, and the sticks are not thrown twice in a turn.</p><p>A turn moves one piece, so a player with two pieces on square 28, say, gets one of them out on each turn they throw three.</p><h2>The opponent</h2><p>You have two opponents. The beginner picks a legal move at random, a level meant to be beaten. The experienced one scores every legal move by weighing progress, leaving the board, capture and building a block that hems the opponent in, and takes the highest.</p><p>Its strength is not that of the experienced backgammon opponent: senet is a game of luck first, so whoever throws better wins whatever they play. The measurements are in the build report, not on the page.</p>
-<p class="source">Source: <a href="https://en.wikipedia.org/wiki/Senet" rel="noopener">⁨Senet⁩, English Wikipedia</a> - read in full on ⁨7⁩ December ⁨2026⁩. The rules above are from the ⁨Kendall⁩ section, the Bell points from the ⁨Bell⁩ section, and the statement that the originals are unknown from the ⁨Original rules⁩ section</p>
+<p>Thirty squares in three rows, a handful of pieces, and four flat sticks to throw. Senet is the oldest board game anyone can still play, and the reason it can still be played is that a game played for two thousand years leaves a great deal of evidence behind, and almost no rulebook.</p>
+
+<h3>The board, in numbers</h3>
+<p>The board is a grid of 30 squares, called houses, arranged in three rows of ten, as <a href="https://en.wikipedia.org/wiki/Senet">Wikipedia's article on senet</a> describes it. The <a href="https://www.mpm.edu/sites/default/files/images/content/education/programs/curiosity/may/senet_v3.pdf">Milwaukee Public Museum's play sheet</a> shows how the numbering runs: the top row left to right is 1 to 10, the middle row runs right to left from 20 back to 11, and the bottom row left to right is 21 to 30. The path snakes, which is why the game reads as a race rather than a grid.</p>
+
+<p>The arithmetic of the layout is trivial and worth doing once because it explains the design: 30 squares ÷ 3 rows = 10 squares per row, and the snake means the two ends of the board are adjacent in play while being at opposite corners of the grid.</p>
+
+<p>The same arithmetic sets the pace of the game. A throw of the four sticks moves a pawn at most four squares, so crossing 30 squares takes at least 30 squares ÷ 4 squares per throw = 7.5 throws, and in practice many more, because a pawn can be sent back. That is our own division of the board length by the maximum throw, and it is the reason a game is short enough to finish in an afternoon.</p>
+
+<h3>What the name means</h3>
+<p>Senet comes from the ancient Egyptian word znt, which means passing, and the Coptic descendant carries the sense of passing or afternoon, according to the same Wikipedia article. The name is a description of the game's shape: pieces pass through the houses and pass each other.</p>
+
+<h3>How old it is</h3>
+<p>The earliest representation of senet is dated to about 2620 BCE, from the mastaba of Hesy-Re, and similar boards and hieroglyphic signs are found earlier still, including in the Levant in the Early Bronze Age. That is the earliest evidence of the board, not of the rules.</p>
+
+<p>The game stayed in use long enough to appear in royal tombs. The <a href="https://www.metmuseum.org/perspectives/ancient-egypt-board-games">Metropolitan Museum's essay on senet and twenty squares</a> reproduces a painting of Queen Nefertari playing senet, and the museum's own board in that essay is dated to 1550 to 1295 BCE. A game that appears in a queen's tomb painting is not a children's pastime; it had a place in the afterlife as well as in the afternoon.</p>
+
+<h3>The pieces and the dice</h3>
+<p>A complete set had a distinct set of five pawns for each player, and by the New Kingdom those pawns were shaped as hounds or dog-headed figurines. Five pawns each means ten pieces on the board at the start, which fits the 30 houses with room to move.</p>
+
+<p>There were no dice. Players threw a set of four flat wooden sticks, one side painted white and the other black, and the number of sticks that landed white decided how far a pawn advanced. Four sticks give five possible results, 0 to 4, which is the same range as a pair of two-sided dice, and the distribution is not uniform: the middle results are far more likely than the ends.</p>
+
+<h3>The special houses</h3>
+<p>Five of the houses are decorated, and house 30 is the final one. Each of them carries a rule of its own, which is where the game becomes more than a race. House 15 is called the Ankh and is tied to house 27. House 26 is the House of Happiness. The last houses decide whether a pawn leaves the board or is sent back.</p>
+
+<p>There is also a blocking rule: a player who forms a contiguous, sequential line of pawns can stop the other player from moving past it. That single rule is what turns a dice race into a game with decisions.</p>
+
+<h3>The problem with the rules</h3>
+<p>Nobody knows exactly how the Egyptians played. The board and the pieces survive; the rules do not. What exists is a set of reconstructions, and the Wikipedia article is explicit that the original rules are a matter of conjecture.</p>
+
+<p>The best-known reconstruction is Timothy Kendall's, published in 1979, and its first version called for seven pawns per player rather than the five in the surviving sets. Later versions of the same reconstruction allow the number of pawns to be varied up to ten per player. That is the honest state of the field: a well-argued modern game built on ancient equipment, not a recovered rulebook.</p>
+
+<h3>The other game on the same board</h3>
+<p>Senet was not the only game Egyptians played, and the Metropolitan Museum's essay pairs it with twenty squares, a race game played on a board of 20 squares with a different set of rules. Some boards were made double-sided so that both games could be played on one object, which is a practical detail that says something about how the games were used: a single box, two games, one afternoon.</p>
+
+<p>The <a href="https://www.ees.ac.uk/resource/games-in-ancient-egypt.html">Egypt Exploration Society's resource on games in ancient Egypt</a> adds an older game, Mehen, played on a board shaped like a coiled snake, which the society dates to the Predynastic Period and describes as current until the Middle Kingdom, 5,000 to 4,000 years ago. The society's own example was excavated at Diospolis Parva in 1898.</p>
+
+<h3>What a reconstruction has to get right</h3>
+<p>Rebuilding a lost rule set is not guesswork dressed as scholarship. A reconstruction has to produce a game that is playable, that uses the equipment that survives, and that matches what the pictures and texts show. Kendall's version does all three well enough that it is the one most museums teach, and the fact that later editions changed the number of pawns is a sign of the method working rather than failing: the rules were adjusted as the evidence was re-read.</p>
+
+<p>What the reconstruction cannot do is claim to be the Egyptian game. It is a modern game on an ancient board, and the honest way to teach it is to say so, which is what the museum sheets do.</p>
+
+<h3>Why museums still teach it</h3>
+<p>Because a board game is a document. <a href="https://www.britishmuseum.org/blog/top-10-historical-board-games">The British Museum's list of ten historical board games</a> spans over 5,000 years, and senet is in it, alongside games that are still played. A game is one of the few objects that records how people spent time together, which is harder to recover from a monument than from a board.</p>
+
+<p>It is also playable. The Milwaukee museum's sheet is written for a classroom: draw the grid, number the squares, use counters, throw sticks. A 4,600-year-old game can be set up in five minutes with paper and coins, and that is a large part of why it survived the museums.</p>
+
+<h3>The summary</h3>
+<p>Senet is a two-player race on 30 houses arranged in three rows of ten, played with five pawns each and four throwing sticks that work like two-sided dice. It is attested from about 2620 BCE and appears in the tomb of Nefertari more than a thousand years later. The rules are a modern reconstruction, most famously Kendall's 1979 version, and the special houses near the end are what give the race its decisions. It is the oldest game still in play, and the fact that its rules had to be rebuilt is part of what it teaches.</p>
+
+<p>More from the games channel: <a href="https://msalah3003-blip.github.io/laab/damma-mistakes.html">six mistakes that lose a damma game</a>, the rest of the games on the <a href="https://msalah3003-blip.github.io/laab/">laab home page</a>, and every channel on the <a href="https://msalah3003-blip.github.io/">main site</a>.</p>
 </main>
 <footer><div class="wrap">Laab - a site from the ONE WORLD network. The site collects no data: no cookies, no tracking, no analytics.<p class="legal"><a href="../about.html">About</a> <a href="../privacy.html">Privacy</a> <a href="../disclaimer.html">Terms of use</a></p></div></footer>
 <div class="ow-network">
