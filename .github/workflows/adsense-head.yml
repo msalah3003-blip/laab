@@ -12,10 +12,8 @@ name: adsense head
 # "built". Without it the files change and the served page stays stale.
 
 on:
-  push:
-    branches: [main]
+  # push trigger disabled 2026-12-17: GitHub Pages is not an AdSense property (see main agent decision)
   workflow_dispatch:
-
 permissions:
   contents: write
   actions: write
