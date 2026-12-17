@@ -183,3 +183,8 @@ button.kpit:disabled{opacity:.45;cursor:default}
 .ctafoot{margin:16px 0 0;padding:16px;border:1px solid var(--line);border-radius:var(--radius,18px);background:var(--card)}
 .ctafoot p{margin:0 0 12px;color:var(--muted)}
 @media print{.ctastrip,.ctaend,.ctafoot{display:none!important}}
+
+/* ad slots — empty until zone ids arrive */
+.ad-slot{display:block;margin:26px 0;min-height:0}
+.ad-slot-footer{display:none}
+@media (min-width:900px){.ad-slot-footer{display:block;margin:22px 0 0}}
