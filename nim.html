@@ -55,13 +55,19 @@
   </div>
 </div>
 <!-- AD SLOT 1 (بعد أول تلت المحتوى) — فاضي لحد ما zone id يجي من محمد -->
-<div class="ad-slot ad-slot-a" data-ad-slot="a"></div>
+<div class="ad-slot ad-slot-a" data-ad-slot="a" style="text-align:center;margin:18px 0;overflow:hidden"><script>
+  atOptions = { 'key' : '8ea432186d9eb9fa57b73ae557cb0fe2', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/8ea432186d9eb9fa57b73ae557cb0fe2"></script></div>
 <h2>كيف تُلعب</h2><p>الأكوام هنا ثلاث: فيها ⁨3⁩ و⁨4⁩ و⁨5⁩ حجارة. في دورك تختار كومة واحدة وتأخذ منها حجراً واحداً على الأقل، وقد تأخذها كلها. لا يجوز أن تأخذ من كومتين في الدور نفسه.</p><p>من يأخذ الحجر الأخير يفوز. هذه صيغة اللعب العادي. توجد صيغة معكوسة يخسر فيها من يأخذ الأخير، وهي لا تُلعب هنا.</p><p>على كل حجر رقمٌ مكتوب. المس الحجر الذي رقمه ⁨3⁩ لتأخذ ثلاثة حجارة من تلك الكومة. الحجارة التي ستؤخذ تُضاء قبل أن تضغط.</p><h2>السرّ: مجموع نيم</h2><p>اكتب حجم كل كومة بالنظام الثنائي، ثم اجمع الأعمدة بلا حمل: العمود الذي فيه عدد فردي من الآحاد يعطي ⁨1⁩، والعمود الذي فيه عدد زوجي يعطي ⁨0⁩. الناتج اسمه مجموع نيم، وهو نفسه ما يسمّيه المبرمجون ⁨xor.⁩</p><p>مثال الأكوام ⁨3⁩ و⁨4⁩ و⁨5⁩: هي ⁨011⁩ و⁨100⁩ و⁨101⁩ بالثنائي، ومجموعها بلا حمل ⁨010⁩، أي ⁨2⁩.</p><p>القاعدة الذهبية: إن كان مجموع نيم صفراً حين يأتي دورك فأنت خاسر ما دام خصمك لا يخطئ. وإن لم يكن صفراً فعندك نقلة تعيده إلى صفر. كل نقلة من وضع صفري تكسر الصفر، وكل وضع غير صفري فيه نقلة تعيده.</p><p>كيف تجد النقلة؟ خذ كومة حجمها ⁨h⁩ بحيث يكون ⁨h xor⁩ المجموع أصغر من ⁨h⁩، وانزل بها إلى ذلك الرقم. في مثالنا المجموع ⁨2⁩: الكومة الأولى ⁨3⁩ ⁨xor 2⁩ تعطي ⁨1⁩، وهي أصغر من ⁨3⁩، فتأخذ منها حجرين.</p><h2>لماذا لا يفوز الزائر بالصدفة</h2><p>الخصم هنا يلعب النقلة الرابحة متى وُجدت. يبدأ المجموع في ⁨3⁩ و⁨4⁩ و⁨5⁩ بالرقم ⁨2⁩، فمن يبدأ يملك نقلة رابحة. إن بدأتَ أنت وأخطأت في أي نقلة بعدها صار الخصم هو من يملك الرابحة، ولن يتركها.</p><p>وإن بدأ الخصم فسيأخذ حجرين من الكومة الأولى، فتجد نفسك في وضع صفري. حينها لا تفوز إلا إذا أخطأ هو، وهو لا يخطئ حين تكون عنده نقلة رابحة، وإنما يلعب عشوائياً حين لا تكون.</p><p>زر «اقترح نقلة» يريك النقلة الرابحة وحسابها. استعمله لتتعلم، ثم العب بدونه.</p><h2>من أين جاءت</h2><p>يُقال إن اللعبة نشأت في الصين، فهي تشبه لعبة «جيان شيزي» أي التقاط الحجارة، لكن أصلها غير مؤكد. أقدم إشارة أوروبية إليها من بدايات القرن السادس عشر.</p><p>الاسم وضعه تشارلز بوتون من جامعة هارفارد، وهو من وضع نظريتها الكاملة عام ⁨1901⁩، ولم يُشرح أصل الاسم قط. القاموس الإنجليزي يردّه إلى الفعل الألماني ⁨nimm⁩ بمعنى «خذ».</p><p>في معرض نيويورك العالمي عام ⁨1939⁩ عُرضت آلة اسمها نيماترون تلعب نيم، ولم يغلبها في ستة أشهر إلا عدد قليل.</p>
 <p class="source">المصدر: <a href="https://en.wikipedia.org/wiki/Nim" rel="noopener">⁨Wikipedia, Nim⁩</a> — قُرئ كاملاً في ⁨7⁩ ديسمبر ⁨2026⁩. قواعد اللعب العادي ومجموع نيم والنقلة الرابحة والتاريخ من هذا المصدر. مثال الأكوام ⁨3⁩ و⁨4⁩ و⁨5⁩ مأخوذ من مثاله. سلوك الخصم هنا اختيار من هذا الموقع، وليس من المصدر.</p>
 
 <section data-ow-sub="end" class="ow-subscribe" dir="rtl" style="margin:44px 0;padding:38px 26px 34px;background:#14161A;border:1px solid rgba(255,255,255,.16);border-radius:20px;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.28)"><p style="margin:0 0 12px;font-size:15px;font-weight:800;letter-spacing:1px;color:#F5C451">قناة على يوتيوب</p><p style="margin:0 0 14px;font-size:34px;line-height:1.25;font-weight:900;color:#fff" data-ow-sub-name>علوم بسيطة</p><p style="margin:0 0 26px;font-size:19px;line-height:1.75;color:#E8EEF2">قناة من قنواتنا على يوتيوب، بتتغير كل زيارة.</p><p style="margin:0"><a data-ow-sub-rand href="https://www.youtube.com/channel/UCGavIILx-JwoBVChQlQ4MtA?sub_confirmation=1" target="_blank" rel="noopener" style="display:block;max-width:620px;margin:0 auto;background:#E02B20;color:#fff;font-size:21px;font-weight:900;padding:20px 26px;border-radius:14px;text-decoration:none;box-shadow:0 6px 18px rgba(224,43,32,.45)">اشترك في القناة على يوتيوب</a></p></section>
 <!-- AD SLOT 2 (قبل آخر المحتوى) — فاضي لحد ما zone id يجي من محمد -->
-<div class="ad-slot ad-slot-b" data-ad-slot="b"></div>
+<div class="ad-slot ad-slot-b" data-ad-slot="b" style="text-align:center;margin:18px 0;overflow:hidden"><script>
+  atOptions = { 'key' : '8ea432186d9eb9fa57b73ae557cb0fe2', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/8ea432186d9eb9fa57b73ae557cb0fe2"></script></div>
 <div class="ctaend">
   <h2>فيه مواقع وقنوات تانية</h2>
   <p>الألعاب هنا واحدة من مجموعة: علوم وتاريخ وعربي وتقنية وقنوات يوتيوب كمان.</p>
@@ -73,7 +79,10 @@
   <a class="btn primary" href="https://msalah3003-blip.github.io/" target="_blank" rel="noopener">كل المواقع والقنوات</a>
 </div>
 <!-- AD SLOT 3 (الفوتر — ديسكتوب بس) — فاضي لحد ما zone id يجي من محمد -->
-<div class="ad-slot ad-slot-footer" data-ad-slot="footer"></div>
+<div class="ad-slot ad-slot-footer" data-ad-slot="footer" style="text-align:center;margin:18px 0;overflow:hidden"><script>
+  atOptions = { 'key' : '8ea432186d9eb9fa57b73ae557cb0fe2', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/8ea432186d9eb9fa57b73ae557cb0fe2"></script></div>
 </footer>
 <div class="ow-network">
   <div class="ow-name">عالم واحد</div>
