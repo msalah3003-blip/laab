@@ -1,6 +1,5 @@
 # --- ad units (Adsterra + Monetag only: these sites carry no AdSense) ---
-_AD_MT = "<script>(function(s){s.dataset.zone='%s',s.src='https://nap5k.com/tag.min.js'})" \
-         "([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>"
+_AD_MT = ""
 AD_HEAD = (_AD_MT % "12515460") + (_AD_MT % "12515464")
 AD_END = (_AD_MT % "12515465") + (_AD_MT % "12515466")
 AD_BANNER = ''  # 26 Dec: Adsterra removed (25 Dec scareware) — main 14:44
@@ -9,7 +8,6 @@ AD_BOX = ''  # 26 Dec: Adsterra removed (25 Dec scareware) — main 14:44
 
 def with_ads(html):
     """3 Adsterra units + 4 Monetag tags per page. Never AdSense: one network per page."""
-    if not html or "nap5k" in html:
         return html
     html = html.replace("</head>", AD_HEAD + "\n</head>", 1)
     return html.replace("</body>", AD_BANNER + AD_BOX + AD_BANNER + AD_END + "\n</body>", 1)
