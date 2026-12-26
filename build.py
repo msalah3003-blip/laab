@@ -3,19 +3,13 @@ _AD_MT = "<script>(function(s){s.dataset.zone='%s',s.src='https://nap5k.com/tag.
          "([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>"
 AD_HEAD = (_AD_MT % "12515460") + (_AD_MT % "12515464")
 AD_END = (_AD_MT % "12515465") + (_AD_MT % "12515466")
-AD_BANNER = ('<div class="ad-slot ad-slot-a" data-ad-slot="a" style="text-align:center;margin:18px 0;'
-             'overflow:hidden;min-height:90px"><script>atOptions = { \'key\' : \'8ea432186d9eb9fa57b73ae557cb0fe2\', '
-             '\'format\' : \'iframe\', \'height\' : 90, \'width\' : 728, \'params\' : {} };</script>'
-             '<script data-cfasync="false" src="https://bauval.org/22/8ea432186d9eb9fa57b73ae557cb0fe2"></script></div>')
-AD_BOX = ('<div class="ad-slot ad-slot-b" data-ad-slot="b" style="text-align:center;margin:18px 0;'
-          'overflow:hidden;min-height:250px"><script>atOptions = { \'key\' : \'8447dd9fe112fc63f9d6cfebd56a6566\', '
-          '\'format\' : \'iframe\', \'height\' : 250, \'width\' : 300, \'params\' : {} };</script>'
-          '<script data-cfasync="false" src="https://bauval.org/22/8447dd9fe112fc63f9d6cfebd56a6566"></script></div>')
+AD_BANNER = ''  # 26 Dec: Adsterra removed (25 Dec scareware) — main 14:44
+AD_BOX = ''  # 26 Dec: Adsterra removed (25 Dec scareware) — main 14:44
 
 
 def with_ads(html):
     """3 Adsterra units + 4 Monetag tags per page. Never AdSense: one network per page."""
-    if not html or "atOptions" in html:
+    if not html or "nap5k" in html:
         return html
     html = html.replace("</head>", AD_HEAD + "\n</head>", 1)
     return html.replace("</body>", AD_BANNER + AD_BOX + AD_BANNER + AD_END + "\n</body>", 1)
